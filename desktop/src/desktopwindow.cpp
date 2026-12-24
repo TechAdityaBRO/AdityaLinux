@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include <QFrame>
 #include <QHBoxLayout>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -10,12 +11,11 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QList>
+#include <QPair>
+#include <QStringList>
 
 namespace {
-const QString panelStyle =
-    "QFrame#panel { background: rgba(13, 16, 22, 238);"
-    " border: 1px solid #39414d; border-radius: 20px; }";
-
 QLabel *makeLabel(const QString &text, const QString &style = QString())
 {
     auto *label = new QLabel(text);
@@ -30,16 +30,16 @@ QPushButton *makeButton(const QString &text, const QString &kind = "quiet")
     button->setMinimumHeight(42);
     if (kind == "primary") {
         button->setStyleSheet(
-            "QPushButton { color: #fff; background: #b51f32; border: 1px solid #e34b5d;"
-            " border-radius: 12px; padding: 0 18px; font-weight: 700; }"
-            "QPushButton:hover { background: #d12a40; }"
-            "QPushButton:pressed { background: #8e1728; }");
+            "QPushButton { color:#fff; background:#b51f32; border:1px solid #e34b5d;"
+            " border-radius:12px; padding:0 18px; font-weight:700; }"
+            "QPushButton:hover { background:#d12a40; }"
+            "QPushButton:pressed { background:#8e1728; }");
     } else {
         button->setStyleSheet(
-            "QPushButton { color: #e6e8ed; background: #202630; border: 1px solid #3a424e;"
-            " border-radius: 12px; padding: 0 16px; }"
-            "QPushButton:hover { background: #303946; border-color: #697586; }"
-            "QPushButton:pressed { background: #151a21; }");
+            "QPushButton { color:#e6e8ed; background:#202630; border:1px solid #3a424e;"
+            " border-radius:12px; padding:0 16px; }"
+            "QPushButton:hover { background:#303946; border-color:#697586; }"
+            "QPushButton:pressed { background:#151a21; }");
     }
     return button;
 }
@@ -48,14 +48,16 @@ QFrame *makePanel()
 {
     auto *panel = new QFrame;
     panel->setObjectName("panel");
-    panel->setStyleSheet(panelStyle);
+    panel->setStyleSheet(
+        "QFrame#panel { background:rgba(13,16,22,238);"
+        " border:1px solid #39414d; border-radius:20px; }");
     return panel;
 }
 
 QLabel *sectionLabel(const QString &text)
 {
     return makeLabel(text,
-        "color: #aab3c0; font-size: 10px; font-weight: 800; letter-spacing: 2px;");
+        "color:#aab3c0; font-size:10px; font-weight:800; letter-spacing:2px;");
 }
 } // namespace
 
@@ -66,9 +68,9 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     setWindowState(Qt::WindowFullScreen);
     setAttribute(Qt::WA_OpaquePaintEvent);
     setStyleSheet(
-        "QWidget { color: #f1f3f6; font-family: 'Noto Sans', 'DejaVu Sans'; }"
-        "QLineEdit { color: #f4f5f7; background: #171c24; border: 1px solid #454e5b;"
-        " border-radius: 12px; padding: 12px 14px; selection-background-color: #b51f32; }");
+        "QWidget { color:#f1f3f6; font-family:'Noto Sans','DejaVu Sans'; }"
+        "QLineEdit { color:#f4f5f7; background:#171c24; border:1px solid #454e5b;"
+        " border-radius:12px; padding:12px 14px; selection-background-color:#b51f32; }");
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(34, 24, 34, 22);
@@ -81,23 +83,21 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     topLayout->setSpacing(12);
 
     auto *mark = makeLabel("A",
-        "color: white; background: #b51f32; border-radius: 10px;"
-        " font-size: 20px; font-weight: 900; min-width: 38px; min-height: 38px;"
-        " qproperty-alignment: AlignCenter;");
+        "color:white; background:#b51f32; border-radius:10px;"
+        " font-size:20px; font-weight:900; min-width:38px; min-height:38px;"
+        " qproperty-alignment:AlignCenter;");
     auto *brandStack = new QVBoxLayout;
     brandStack->setSpacing(1);
     brandStack->addWidget(makeLabel("ADITYA",
-        "font-size: 13px; font-weight: 900; letter-spacing: 3px;"));
+        "font-size:13px; font-weight:900; letter-spacing:3px;"));
     brandStack->addWidget(makeLabel("LINUX DESKTOP",
-        "color: #8e98a7; font-size: 9px; font-weight: 700; letter-spacing: 2px;"));
+        "color:#8e98a7; font-size:9px; font-weight:700; letter-spacing:2px;"));
 
     topLayout->addWidget(mark);
     topLayout->addLayout(brandStack);
     topLayout->addStretch();
-    dateLabel_ = makeLabel("");
-    dateLabel_->setStyleSheet("color: #9da7b5; font-size: 11px;");
-    clockLabel_ = makeLabel("");
-    clockLabel_->setStyleSheet("font-size: 15px; font-weight: 800; letter-spacing: 1px;");
+    dateLabel_ = makeLabel("", "color:#9da7b5; font-size:11px;");
+    clockLabel_ = makeLabel("", "font-size:15px; font-weight:800; letter-spacing:1px;");
     topLayout->addWidget(dateLabel_);
     topLayout->addSpacing(12);
     topLayout->addWidget(clockLabel_);
@@ -125,15 +125,14 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     eyebrowLabel_ = sectionLabel("A NEW KIND OF PERSONAL COMPUTER");
     headlineLabel_ = makeLabel("OWN YOUR\nMACHINE.");
     headlineLabel_->setStyleSheet(
-        "font-size: 48px; font-weight: 900; letter-spacing: 1px; line-height: 1.1;");
+        "font-size:48px; font-weight:900; letter-spacing:1px;");
     headlineLabel_->setWordWrap(true);
-
     hero->addWidget(eyebrowLabel_);
     hero->addWidget(headlineLabel_);
     hero->addWidget(makeLabel(
         "A focused, powerful Linux experience. Built from the ground up, "
         "with a desktop that belongs to you.",
-        "color: #aeb7c3; font-size: 15px; line-height: 1.5;"));
+        "color:#aeb7c3; font-size:15px;"));
     hero->addSpacing(12);
 
     auto *ctaRow = new QHBoxLayout;
@@ -152,8 +151,9 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     auto *manifestoLayout = new QVBoxLayout(manifesto);
     manifestoLayout->setContentsMargins(18, 16, 18, 16);
     manifestoLayout->addWidget(sectionLabel("THE ADITYA PRINCIPLE"));
-    manifestoLayout->addWidget(makeLabel("Fast by design. Yours by default.\nNo clutter. No compromises.",
-        "font-size: 14px; font-weight: 700; line-height: 1.4;"));
+    manifestoLayout->addWidget(makeLabel(
+        "Fast by design. Yours by default.\nNo clutter. No compromises.",
+        "font-size:14px; font-weight:700;"));
     hero->addWidget(manifesto);
 
     auto *right = new QVBoxLayout;
@@ -166,9 +166,9 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     systemLayout->setSpacing(12);
     systemLayout->addWidget(sectionLabel("SYSTEM SNAPSHOT"));
     systemLayout->addWidget(makeLabel("ADITYA / SESSION 01",
-        "font-size: 19px; font-weight: 900;"));
+        "font-size:19px; font-weight:900;"));
     systemLayout->addWidget(makeLabel("Desktop preview • local session",
-        "color: #929dac; font-size: 11px;"));
+        "color:#929dac; font-size:11px;"));
 
     const QStringList stats = {
         "BASE SYSTEM", "ARCH LINUX",
@@ -178,19 +178,18 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     for (qsizetype i = 0; i < stats.size(); i += 2) {
         auto *line = new QHBoxLayout;
         line->addWidget(makeLabel(stats.at(i),
-            "color: #8d98a7; font-size: 10px; font-weight: 800; letter-spacing: 1px;"));
+            "color:#8d98a7; font-size:10px; font-weight:800; letter-spacing:1px;"));
         line->addStretch();
         line->addWidget(makeLabel(stats.at(i + 1),
-            "color: #e7eaf0; font-size: 11px; font-weight: 700;"));
+            "color:#e7eaf0; font-size:11px; font-weight:700;"));
         systemLayout->addLayout(line);
     }
     auto *divider = new QFrame;
     divider->setFrameShape(QFrame::HLine);
-    divider->setStyleSheet("color: #343c47;");
+    divider->setStyleSheet("color:#343c47;");
     systemLayout->addWidget(divider);
-    auto *status = makeLabel("●  UI PROTOTYPE  •  NOT A FULL DESKTOP SESSION",
-        "color: #e4a7ad; font-size: 9px; font-weight: 800; letter-spacing: 1px;");
-    systemLayout->addWidget(status);
+    systemLayout->addWidget(makeLabel("●  UI PROTOTYPE  •  NOT A FULL DESKTOP SESSION",
+        "color:#e4a7ad; font-size:9px; font-weight:800; letter-spacing:1px;"));
     right->addWidget(systemCard);
 
     auto *quickCard = makePanel();
@@ -198,9 +197,10 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     quickCardLayout->setContentsMargins(20, 18, 20, 18);
     quickCardLayout->addWidget(sectionLabel("YOUR WORKSPACE"));
     quickCardLayout->addWidget(makeLabel("A clean starting point.",
-        "font-size: 16px; font-weight: 800;"));
-    quickCardLayout->addWidget(makeLabel("Launcher, files, settings and system tools will live here.",
-        "color: #9da7b5; font-size: 11px;"));
+        "font-size:16px; font-weight:800;"));
+    quickCardLayout->addWidget(makeLabel(
+        "Launcher, files, settings and system tools will live here.",
+        "color:#9da7b5; font-size:11px;"));
     auto *settingsButton = makeButton("OPEN CONTROL CENTER");
     connect(settingsButton, &QPushButton::clicked, this,
             [this] { showPrototypeNotice("Control Center"); });
@@ -218,7 +218,7 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     launcherLayout->setContentsMargins(18, 16, 18, 16);
     auto *launcherHeader = new QHBoxLayout;
     launcherHeader->addWidget(makeLabel("APPLICATION LAUNCHER",
-        "font-size: 11px; font-weight: 900; letter-spacing: 2px;"));
+        "font-size:11px; font-weight:900; letter-spacing:2px;"));
     launcherHeader->addStretch();
     auto *closeLauncher = makeButton("CLOSE");
     connect(closeLauncher, &QPushButton::clicked, launcherPanel_, &QFrame::hide);
@@ -235,10 +235,10 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
         {"संस्कृत", "Sanskrit REPL"}
     };
     for (const auto &item : appItems) {
-        auto *button = makeButton(item.first);
-        connect(button, &QPushButton::clicked, this,
+        auto *tile = makeButton(item.first);
+        connect(tile, &QPushButton::clicked, this,
                 [this, name = item.second] { showPrototypeNotice(name); });
-        apps->addWidget(button);
+        apps->addWidget(tile);
     }
     launcherLayout->addLayout(apps);
     launcherPanel_->hide();
@@ -250,7 +250,7 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     quickLayout->setContentsMargins(18, 14, 18, 14);
     quickLayout->addWidget(sectionLabel("QUICK CONTROLS"));
     quickLayout->addWidget(makeLabel("Network  •  Audio  •  Display  •  Power",
-        "color: #c4cbd4; font-size: 12px;"));
+        "color:#c4cbd4; font-size:12px;"));
     quickLayout->addStretch();
     auto *closeQuick = makeButton("DONE", "primary");
     connect(closeQuick, &QPushButton::clicked, quickPanel_, &QFrame::hide);
@@ -269,14 +269,14 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
         {"⚙", "Settings"}, {"?", "About"}
     };
     for (const auto &item : dockItems) {
-        auto *button = makeButton(item.first + "  " + item.second);
-        button->setMinimumWidth(104);
-        connect(button, &QPushButton::clicked, this,
+        auto *tile = makeButton(item.first + "  " + item.second);
+        tile->setMinimumWidth(104);
+        connect(tile, &QPushButton::clicked, this,
                 [this, name = item.second] {
                     if (name == "Launcher") toggleLauncher();
                     else showPrototypeNotice(name);
                 });
-        dockLayout->addWidget(button);
+        dockLayout->addWidget(tile);
     }
     dockLayout->addStretch();
     root->addWidget(dock);
@@ -312,6 +312,20 @@ void DesktopWindow::paintEvent(QPaintEvent *event)
 
     painter.setPen(QPen(QColor(190, 45, 64, 45), 2));
     painter.drawArc(width() - 390, -160, 560, 560, 20 * 16, 125 * 16);
+}
+
+void DesktopWindow::keyPressEvent(QKeyEvent *event)
+{
+    if (event->key() == Qt::Key_Escape) {
+        if (launcherPanel_->isVisible())
+            launcherPanel_->hide();
+        else if (quickPanel_->isVisible())
+            quickPanel_->hide();
+        else
+            showNormal();
+        return;
+    }
+    QWidget::keyPressEvent(event);
 }
 
 void DesktopWindow::updateClock()
@@ -352,5 +366,5 @@ void DesktopWindow::showPrototypeNotice(const QString &feature)
 {
     QMessageBox::information(this, feature,
         feature + " is part of the Aditya Desktop UI prototype. "
-        "Native application and system-service integration is the next stage.");
+        "Native application and system-service integration comes next.");
 }
