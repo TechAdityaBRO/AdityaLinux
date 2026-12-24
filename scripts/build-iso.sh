@@ -17,4 +17,8 @@ if ! command -v mkarchiso >/dev/null 2>&1; then
 fi
 
 mkdir -p "$OUT_DIR" "$WORK_DIR"
-sudo mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
+if [[ "$EUID" -eq 0 ]]; then
+    mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
+else
+    sudo mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
+fi
