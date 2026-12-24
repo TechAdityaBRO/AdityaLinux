@@ -13,12 +13,10 @@ qt_add_executable(aditya-desktop
     src/desktopwindow.cpp
     src/desktopwindow.h
 )
-
 target_link_libraries(aditya-desktop PRIVATE Qt6::Widgets)
-target_compile_options(aditya-desktop PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic>
-)
 
-install(TARGETS aditya-desktop
-    RUNTIME DESTINATION bin
-)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(aditya-desktop PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+install(TARGETS aditya-desktop RUNTIME DESTINATION bin)
