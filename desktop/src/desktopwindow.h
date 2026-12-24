@@ -1,10 +1,10 @@
 #pragma once
-
 #include <QWidget>
 
 class QFrame;
 class QLabel;
 class QPushButton;
+class QKeyEvent;
 
 class DesktopWindow final : public QWidget
 {
@@ -13,6 +13,7 @@ public:
 
 protected:
     void paintEvent(QPaintEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
 
 private:
     QLabel *clockLabel_ = nullptr;
