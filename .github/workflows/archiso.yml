@@ -1,0 +1,51 @@
+name: Archiso
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "archiso/**"
+      - "desktop/**"
+      - "scripts/build-iso.sh"
+      - ".github/workflows/archiso.yml"
+  push:
+    branches: [main]
+    paths:
+      - "archiso/**"
+      - "desktop/**"
+      - "scripts/build-iso.sh"
+      - ".github/workflows/archiso.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --needed --noconfirm             archiso base-devel cmake ninja qt6-base
+
+      - uses: actions/checkout@v4
+
+      - name: Build Aditya Desktop
+        run: |
+          cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/desktop --parallel 2
+          DESTDIR="$PWD/archiso/airootfs" cmake --install build/desktop --prefix /usr/local
+
+      - name: Build x86_64 live ISO
+        run: |
+          mkdir -p out work
+          mkarchiso -v -w work -o out archiso
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aditya-linux-x86_64-iso
+          path: out/*.iso
+          if-no-files-found: error
+          retention-days: 14
