@@ -1,0 +1,53 @@
+# Base Arch Linux live environment
+base
+linux
+linux-firmware
+amd-ucode
+intel-ucode
+
+# Installation, storage and recovery
+archinstall
+arch-install-scripts
+btrfs-progs
+cryptsetup
+dosfstools
+e2fsprogs
+efibootmgr
+exfatprogs
+f2fs-tools
+grub
+lvm2
+ntfs-3g
+parted
+xfsprogs
+
+# Networking and hardware utilities
+networkmanager
+iwd
+wireless-regdb
+openssh
+usbutils
+pciutils
+mesa
+
+# Aditya Desktop runtime and Wayland preview session
+cage
+qt6-base
+qt6-wayland
+wayland
+wayland-protocols
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+ttf-dejavu
+
+# Useful live environment tools
+bash-completion
+curl
+git
+man-db
+man-pages
+nano
+sudo
+vim
+wget
