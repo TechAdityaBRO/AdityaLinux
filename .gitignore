@@ -1,0 +1,7 @@
+/build/
+/out/
+/work/
+CMakeUserPresets.json
+.cache/
+*.user
+*.swp
