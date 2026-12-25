@@ -1,6 +1,6 @@
 # Aditya Linux language map
 
-The project uses multiple languages only where they have a clear boundary. The desktop UI is being built first; the other components are introduced as their interfaces become concrete.
+The distribution base is Arch Linux. Languages are introduced only where they have a clear responsibility; they are not all installed into the base image.
 
 | Language | Intended responsibility | Status |
 |---|---|---|
