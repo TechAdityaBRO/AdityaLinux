@@ -7,6 +7,12 @@ amd-ucode
 intel-ucode
 sudo
 networkmanager
+git
+
+# Package-management compatibility
+# Pacman remains native; Distrobox + Podman provide an isolated Debian userspace for APT.
+distrobox
+podman
 
 # Hyprland desktop
 hyprland
