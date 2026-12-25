@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+CONTAINER_NAME="aditya-debian"
+CONTAINER_IMAGE="docker.io/library/debian:stable-slim"
+
+if ! command -v distrobox >/dev/null 2>&1 || ! command -v podman >/dev/null 2>&1; then
+  echo "APT compatibility needs Distrobox and Podman. Re-run the Aditya Linux post-install setup." >&2
+  exit 1
+fi
+
+if [[ "${1:-}" == "shell" ]]; then
+  shift
+  if ! podman container exists "$CONTAINER_NAME"; then
+    distrobox create --name "$CONTAINER_NAME" --image "$CONTAINER_IMAGE" --yes
+  fi
+  exec distrobox enter --name "$CONTAINER_NAME" ${@:+-- "$@"}
+fi
+
+if [[ "$#" -eq 0 ]]; then
+  cat <<'USAGE'
+Aditya Linux APT compatibility
+
+Usage:
+  apt update
+  apt search PACKAGE
+  apt install PACKAGE
+  apt remove PACKAGE
+  apt shell
+
+APT commands run inside a persistent Debian stable Distrobox container.
+They do not install Debian packages into the Arch host.
+USAGE
+  exit 0
+fi
+
+if ! podman container exists "$CONTAINER_NAME"; then
+  echo "Creating the isolated Debian environment (first run only)..."
+  distrobox create --name "$CONTAINER_NAME" --image "$CONTAINER_IMAGE" --yes
+fi
+
+exec distrobox enter --name "$CONTAINER_NAME" -- sudo apt "$@"
