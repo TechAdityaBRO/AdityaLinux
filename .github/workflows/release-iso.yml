@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   build-iso:
+    if: github.ref == 'refs/heads/main'
     name: Build bootable x86_64 ISO
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -88,6 +89,7 @@ jobs:
           retention-days: 7
 
   publish-release:
+    if: github.ref == 'refs/heads/main'
     name: Publish ISO to GitHub Releases
     needs: build-iso
     runs-on: ubuntu-24.04
@@ -108,6 +110,10 @@ jobs:
           set -Eeuo pipefail
           test -s "artifacts/AdityaLinux-${RELEASE_TAG}-x86_64.iso"
           test -s artifacts/SHA256SUMS.txt
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Refusing to overwrite existing tag $RELEASE_TAG." >&2
+            exit 1
+          fi
           gh release create "$RELEASE_TAG" \
             artifacts/AdityaLinux-"${RELEASE_TAG}"-x86_64.iso \
             artifacts/SHA256SUMS.txt \
