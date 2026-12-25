@@ -9,12 +9,20 @@ if ! command -v distrobox >/dev/null 2>&1 || ! command -v podman >/dev/null 2>&1
   exit 1
 fi
 
-if [[ "${1:-}" == "shell" ]]; then
-  shift
+ensure_container() {
   if ! podman container exists "$CONTAINER_NAME"; then
+    echo "Creating the Debian stable container (first run only)..."
     distrobox create --name "$CONTAINER_NAME" --image "$CONTAINER_IMAGE" --yes
   fi
-  exec distrobox enter --name "$CONTAINER_NAME" ${@:+-- "$@"}
+}
+
+if [[ "${1:-}" == "shell" ]]; then
+  shift
+  ensure_container
+  if [[ "$#" -gt 0 ]]; then
+    exec distrobox enter --name "$CONTAINER_NAME" -- "$@"
+  fi
+  exec distrobox enter --name "$CONTAINER_NAME"
 fi
 
 if [[ "$#" -eq 0 ]]; then
@@ -34,9 +42,5 @@ USAGE
   exit 0
 fi
 
-if ! podman container exists "$CONTAINER_NAME"; then
-  echo "Creating the isolated Debian environment (first run only)..."
-  distrobox create --name "$CONTAINER_NAME" --image "$CONTAINER_IMAGE" --yes
-fi
-
+ensure_container
 exec distrobox enter --name "$CONTAINER_NAME" -- sudo apt "$@"
