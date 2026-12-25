@@ -23,9 +23,8 @@ install -d -o "${TARGET_USER}" -g "${TARGET_USER}" "${BUILD_DIR}"
 install -m 0644 "${PKGBUILD_SOURCE}" "${BUILD_DIR}/PKGBUILD"
 chown "${TARGET_USER}:${TARGET_USER}" "${BUILD_DIR}/PKGBUILD"
 
-echo "Building the pinned PGlove ${pkgver:-2.0.12} Arch package as ${TARGET_USER}..."
-runuser -u "${TARGET_USER}" -- env HOME="$(getent passwd "${TARGET_USER}" | cut -d: -f6)" \
-  makepkg --nodeps --noconfirm --cleanbuild --syncdeps --log --dir "${BUILD_DIR}"
+echo "Building the pinned PGlove 2.0.12 Arch package as ${TARGET_USER}..."
+runuser -u "${TARGET_USER}" -- bash -c 'cd "$1" && makepkg --nodeps --noconfirm --cleanbuild' _ "${BUILD_DIR}"
 
 mapfile -t packages < <(find "${BUILD_DIR}" -maxdepth 1 -type f -name 'pglove-browser-*.pkg.tar.*' ! -name '*.sig' -print)
 if [[ "${#packages[@]}" -ne 1 ]]; then

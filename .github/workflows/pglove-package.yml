@@ -34,9 +34,8 @@ jobs:
             -w /workspace \
             archlinux:latest bash -euxo pipefail -c '
               pacman -Syu --noconfirm
-              pacman -S --needed --noconfirm base-devel git sudo desktop-file-utils
-              builduseradd() { useradd --create-home --uid 1001 builder; }
-              builduseradd
+              pacman -S --needed --noconfirm base-devel git sudo desktop-file-utils alsa-lib at-spi2-core at-spi2-atk cairo dbus expat fontconfig freetype2 gcc-libs glib2 gtk3 libcups libdrm libevent libffi libpulse libva libvpx libwebp libx11 libxcb libxcomposite libxdamage libxext libxfixes libxkbcommon libxrandr libxrender libxshmfence libxss libxtst mesa nspr nss opus pango re2 snappy systemd-libs wayland
+              useradd --create-home --uid 1001 builder
               chown -R builder:builder packaging/pglove
               runuser -u builder -- bash -lc "cd /workspace/packaging/pglove && makepkg --nodeps --noconfirm --cleanbuild"
               package="$(find packaging/pglove -maxdepth 1 -name "pglove-browser-*.pkg.tar.*" ! -name "*.sig" -print -quit)"
@@ -47,6 +46,10 @@ jobs:
               test -x /usr/bin/pglove
               test -u /opt/pglove/chrome-sandbox
               test "$(stat -c "%U:%G" /opt/pglove/chrome-sandbox)" = "root:root"
+              if ldd /opt/pglove/PGlove /opt/pglove/libcef.so | grep -q "not found"; then
+                ldd /opt/pglove/PGlove /opt/pglove/libcef.so
+                exit 1
+              fi
               pacman -Q pglove-browser
               cp "$package" /workspace/out/
               sha256sum "/workspace/out/$(basename "$package")" > /workspace/out/SHA256SUMS

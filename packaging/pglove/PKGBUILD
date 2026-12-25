@@ -19,7 +19,14 @@ depends=(
   'glib2'
   'glibc'
   'gtk3'
+  'libcups'
   'libdrm'
+  'libevent'
+  'libffi'
+  'libpulse'
+  'libva'
+  'libvpx'
+  'libwebp'
   'libx11'
   'libxcb'
   'libxcomposite'
@@ -30,11 +37,16 @@ depends=(
   'libxrandr'
   'libxrender'
   'libxshmfence'
+  'libxss'
   'libxtst'
   'mesa'
   'nspr'
   'nss'
+  'opus'
   'pango'
+  're2'
+  'snappy'
+  'systemd-libs'
   'wayland'
 )
 source=("https://github.com/TechAdityaBRO/PGlove/releases/download/v${pkgver}/PGlove-linux-x64-v${pkgver}.tar.gz")
@@ -43,7 +55,7 @@ sha256sums=('83c5d118db43f89c570f284893cf037d2accc8d16d2c109d1e9afd8c90d8de18')
 prepare() {
   mkdir -p "${srcdir}/runtime"
   tar -xzf "${srcdir}/PGlove-linux-x64-v${pkgver}.tar.gz" -C "${srcdir}/runtime"
-  for required in PGlove libcef.so icudtl.dat chrome-sandbox; do
+  for required in PGlove libcef.so icudtl.dat chrome-sandbox CEF-LICENSE.txt THIRD-PARTY-NOTICES.txt MPL-2.0.txt BUILD-INFO.txt; do
     [[ -e "${srcdir}/runtime/${required}" ]] || {
       error "PGlove release archive is missing required runtime file: ${required}"
       return 1
