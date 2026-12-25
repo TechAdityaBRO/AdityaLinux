@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
-# Archiso profile definition for Aditya Linux.
-# Keep the image x86_64-only for the first hardware target.
-
+# Aditya Linux profile metadata; staged on top of Archiso upstream releng.
 iso_name="adityalinux"
 iso_label="ADITYA_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="Aditya Linux Project"
-iso_application="Aditya Linux Live Image"
+iso_application="Aditya Linux Live and Installer"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="aditya"
-
-bootmodes=('bios.syslinux'
-           'uefi.systemd-boot')
-
+bootmodes=("bios.syslinux" "uefi.systemd-boot")
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
-airootfs_image_tool_options=('-comp' 'xz' '-b' '1M')
-
-file_permissions=()
+airootfs_image_tool_options=("-comp" "xz" "-b" "1M")
+file_permissions=(
+  ["/etc/shadow"]="0:0:400"
+  ["/root"]="0:0:750"
+  ["/etc/sudoers.d/99-aditya-live"]="0:0:440"
+  ["/usr/local/bin/aditya-installer"]="0:0:755"
+)
