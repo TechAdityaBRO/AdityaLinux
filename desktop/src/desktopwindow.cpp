@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
+#include <QSizePolicy>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QList>
@@ -125,7 +126,7 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     eyebrowLabel_ = sectionLabel("A NEW KIND OF PERSONAL COMPUTER");
     headlineLabel_ = makeLabel("OWN YOUR\nMACHINE.");
     headlineLabel_->setStyleSheet(
-        "font-size:48px; font-weight:900; letter-spacing:1px;");
+        "font-size:52px; font-weight:900; letter-spacing:1px;");
     headlineLabel_->setWordWrap(true);
     hero->addWidget(eyebrowLabel_);
     hero->addWidget(headlineLabel_);
@@ -225,22 +226,34 @@ DesktopWindow::DesktopWindow(QWidget *parent) : QWidget(parent)
     launcherHeader->addWidget(closeLauncher);
     launcherLayout->addLayout(launcherHeader);
     auto *search = new QLineEdit;
-    search->setPlaceholderText("Search apps and settings…");
+    search->setPlaceholderText("⌕   Search apps and settings…");
+    search->setClearButtonEnabled(true);
     launcherLayout->addWidget(search);
     auto *apps = new QHBoxLayout;
     const QList<QPair<QString, QString>> appItems = {
         {"▣  FILES", "File Manager"},
         {"⌘  TERMINAL", "Terminal"},
         {"⚙  SETTINGS", "Settings"},
-        {"संस्कृत", "Sanskrit REPL"}
+        {"अ  संस्कृत", "Sanskrit REPL"}
     };
+    QList<QPair<QPushButton *, QString>> appTiles;
     for (const auto &item : appItems) {
         auto *tile = makeButton(item.first);
+        tile->setMinimumHeight(64);
+        tile->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
         connect(tile, &QPushButton::clicked, this,
                 [this, name = item.second] { showPrototypeNotice(name); });
         apps->addWidget(tile);
+        appTiles.append({tile, item.second});
     }
+    connect(search, &QLineEdit::textChanged, this,
+            [appTiles](const QString &query) {
+                for (const auto &entry : appTiles)
+                    entry.first->setVisible(entry.second.contains(query, Qt::CaseInsensitive));
+            });
     launcherLayout->addLayout(apps);
+    launcherLayout->addWidget(makeLabel("FAVOURITES  ·  YOUR WORKSPACE",
+        "color:#8994a4; font-size:9px; font-weight:800; letter-spacing:2px;"));
     launcherPanel_->hide();
     root->addWidget(launcherPanel_);
 
@@ -293,25 +306,52 @@ void DesktopWindow::paintEvent(QPaintEvent *event)
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
     QLinearGradient background(0, 0, width(), height());
-    background.setColorAt(0.0, QColor("#11151c"));
-    background.setColorAt(0.55, QColor("#171b23"));
-    background.setColorAt(1.0, QColor("#090c11"));
+    background.setColorAt(0.0, QColor("#10131b"));
+    background.setColorAt(0.48, QColor("#1b202b"));
+    background.setColorAt(1.0, QColor("#090b12"));
     painter.fillRect(rect(), background);
 
-    painter.setPen(QPen(QColor(255, 255, 255, 10), 1));
-    constexpr int grid = 42;
+    // Soft blueprint grid keeps the industrial identity without visual noise.
+    painter.setPen(QPen(QColor(211, 220, 235, 9), 1));
+    constexpr int grid = 38;
     for (int x = 0; x < width(); x += grid)
         painter.drawLine(x, 0, x, height());
     for (int y = 0; y < height(); y += grid)
         painter.drawLine(0, y, width(), y);
 
-    QRadialGradient glow(QPointF(width() * 0.78, height() * 0.32), width() * 0.48);
-    glow.setColorAt(0.0, QColor(164, 26, 47, 54));
-    glow.setColorAt(1.0, QColor(164, 26, 47, 0));
-    painter.fillRect(rect(), glow);
+    QRadialGradient crimson(QPointF(width() * 0.79, height() * 0.28), width() * 0.52);
+    crimson.setColorAt(0.0, QColor(190, 32, 62, 76));
+    crimson.setColorAt(0.58, QColor(108, 37, 91, 25));
+    crimson.setColorAt(1.0, QColor(108, 37, 91, 0));
+    painter.fillRect(rect(), crimson);
 
-    painter.setPen(QPen(QColor(190, 45, 64, 45), 2));
-    painter.drawArc(width() - 390, -160, 560, 560, 20 * 16, 125 * 16);
+    QRadialGradient violet(QPointF(width() * 0.18, height() * 0.82), width() * 0.42);
+    violet.setColorAt(0.0, QColor(81, 69, 142, 32));
+    violet.setColorAt(1.0, QColor(81, 69, 142, 0));
+    painter.fillRect(rect(), violet);
+
+    // Original orbital signature motif.
+    painter.save();
+    painter.translate(QPointF(width() * 0.82, height() * 0.48));
+    painter.rotate(-18);
+    painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(QColor(224, 75, 97, 42), 2));
+    painter.drawEllipse(QRectF(-190, -190, 380, 380));
+    painter.setPen(QPen(QColor(224, 75, 97, 25), 1));
+    painter.drawEllipse(QRectF(-228, -112, 456, 224));
+    painter.setPen(QPen(QColor(224, 75, 97, 32), 2));
+    painter.drawArc(QRectF(-155, -155, 310, 310), 25 * 16, 105 * 16);
+    painter.restore();
+
+    const QList<QPointF> sparks = {
+        {0.69 * width(), 0.16 * height()}, {0.92 * width(), 0.22 * height()},
+        {0.74 * width(), 0.76 * height()}, {0.96 * width(), 0.67 * height()},
+        {0.58 * width(), 0.52 * height()}, {0.15 * width(), 0.24 * height()}
+    };
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor(244, 190, 198, 95));
+    for (const auto &point : sparks)
+        painter.drawEllipse(point, 2.0, 2.0);
 }
 
 void DesktopWindow::keyPressEvent(QKeyEvent *event)
