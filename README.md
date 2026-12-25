@@ -40,13 +40,7 @@ After installing the Arch base and rebooting, clone this repository and run:
 sudo bash scripts/aditya-post-install.sh
 ```
 
-This installs the Hyprland desktop packages and applies Aditya's configuration to your user account. Then install PGlove:
-
-```sh
-sudo bash scripts/install-pglove.sh
-```
-
-PGlove is installed as a pacman-managed application and appears in the application launcher. See [PGlove integration and validation](docs/pglove.md).
+This installs the Hyprland desktop packages, applies Aditya's configuration, builds and installs the verified PGlove Arch package, and registers PGlove in the application launcher. See [PGlove integration and validation](docs/pglove.md).
 
 ## Optional security toolkit
 
