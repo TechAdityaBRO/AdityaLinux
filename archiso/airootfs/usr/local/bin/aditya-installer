@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if [[ ! -d /run/archiso ]]; then
+  echo 'Run this installer from the Aditya Linux live ISO.' >&2
+  exit 1
+fi
+if ! command -v archinstall >/dev/null 2>&1; then
+  echo 'archinstall is missing from this image.' >&2
+  exit 1
+fi
+
+cat <<'NOTICE'
+ADITYA LINUX INSTALLER
+
+This opens Archinstall, the guided Arch Linux installer.
+It can repartition and erase the disk you select. Back up important files.
+Read every disk and partition selection carefully. This launcher does not
+change disks before you confirm choices inside Archinstall.
+NOTICE
+read -r -p 'Type INSTALL to open the guided installer: ' answer
+if [[ "$answer" != 'INSTALL' ]]; then
+  echo 'Installation cancelled. No disks were changed.'
+  exit 0
+fi
+
+sudo -v
+exec sudo archinstall

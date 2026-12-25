@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Aditya Linux
+GenericName=System Installer
+Comment=Install Aditya Linux to a selected disk
+Exec=kitty -e aditya-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

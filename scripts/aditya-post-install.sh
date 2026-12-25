@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PACKAGE_FILE="$ROOT_DIR/desktop/packages.x86_64"
+
+if [[ "$EUID" -ne 0 ]]; then
+  echo "Run with sudo: sudo $0" >&2
+  exit 1
+fi
+TARGET_USER="${SUDO_USER:-}"
+if [[ -z "$TARGET_USER" || "$TARGET_USER" == 'root' ]] || ! id "$TARGET_USER" >/dev/null 2>&1; then
+  echo 'Run this script with sudo from the normal user account you want to configure.' >&2
+  exit 1
+fi
+TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+if [[ -z "$TARGET_HOME" || ! -d "$TARGET_HOME" ]]; then
+  echo "Could not find home directory for $TARGET_USER." >&2
+  exit 1
+fi
+
+mapfile -t packages < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$PACKAGE_FILE")
+(( ${#packages[@]} > 0 )) || { echo 'Desktop package list is empty.' >&2; exit 1; }
+pacman -Syu --needed "${packages[@]}"
+
+install -d -o "$TARGET_USER" -g "$TARGET_USER" "$TARGET_HOME/.config"
+cp -a "$ROOT_DIR/archiso/airootfs/etc/skel/.config/." "$TARGET_HOME/.config/"
+install -m 0644 "$ROOT_DIR/archiso/airootfs/etc/skel/.bash_profile" "$TARGET_HOME/.bash_profile"
+chown -R "$TARGET_USER:$TARGET_USER" "$TARGET_HOME/.config" "$TARGET_HOME/.bash_profile"
+usermod -aG wheel "$TARGET_USER"
+systemctl enable NetworkManager.service
+systemctl enable apparmor.service
+
+cat <<'DONE'
+Aditya Linux desktop packages and configuration are installed.
+Reboot to start Hyprland. If your GPU or display is unsupported, switch to a
+TTY with Ctrl+Alt+F2 and inspect the system logs before changing settings.
+DONE

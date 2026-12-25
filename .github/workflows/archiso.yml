@@ -20,27 +20,30 @@ permissions:
 jobs:
   build-iso:
     runs-on: ubuntu-24.04
-    container:
-      image: archlinux:latest
     steps:
-      - name: Install build dependencies
-        run: |
-          pacman -Syu --noconfirm
-          pacman -S --needed --noconfirm archiso base-devel git
-
       - uses: actions/checkout@v4
-
-      - name: Build x86_64 live ISO
+      - name: Build ISO in privileged Arch Linux container
+        shell: bash
         run: |
+          set -Eeuo pipefail
           mkdir -p "$GITHUB_WORKSPACE/out" "$RUNNER_TEMP/aditya-linux-work"
-          mkarchiso -v \
-            -w "$RUNNER_TEMP/aditya-linux-work" \
-            -o "$GITHUB_WORKSPACE/out" \
-            "$GITHUB_WORKSPACE/archiso"
-
+          docker run --privileged --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -v "$RUNNER_TEMP/aditya-linux-work:/work" \
+            -w /workspace \
+            archlinux:latest bash -euxo pipefail -c '
+              pacman -Syu --noconfirm
+              pacman -S --needed --noconfirm archiso base-devel
+              staged="$(mktemp -d /tmp/aditya-profile.XXXXXX)"
+              trap "rm -rf \"$staged\"" EXIT
+              cp -a /usr/share/archiso/configs/releng/. "$staged/"
+              cp -a /workspace/archiso/. "$staged/"
+              mkarchiso -v -w /work -o /workspace/out "$staged"
+              sha256sum /workspace/out/*.iso > /workspace/out/SHA256SUMS
+            '
       - uses: actions/upload-artifact@v4
         with:
           name: aditya-linux-x86_64-iso
-          path: out/*.iso
+          path: out/*
           if-no-files-found: error
           retention-days: 14
