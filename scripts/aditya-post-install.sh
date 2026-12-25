@@ -31,11 +31,17 @@ usermod -aG wheel "$TARGET_USER"
 systemctl enable NetworkManager.service
 systemctl enable apparmor.service
 
+echo "Setting up isolated Debian APT compatibility..."
+bash "$ROOT_DIR/scripts/install-apt-compat.sh"
+
 echo "Installing the native PGlove browser package..."
 bash "$ROOT_DIR/scripts/install-pglove.sh"
 
 cat <<'DONE'
-Aditya Linux desktop packages, PGlove and configuration are installed.
+Aditya Linux desktop packages, PGlove, APT compatibility and configuration are installed.
+Pacman remains the host package manager. The apt command uses an isolated Debian
+Distrobox container; it does not install .deb packages into the Arch host.
+Install the optional AUR helper with: bash scripts/install-paru.sh
 Reboot to start Hyprland. If your GPU or display is unsupported, switch to a
 TTY with Ctrl+Alt+F2 and inspect the system logs before changing settings.
 DONE
