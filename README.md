@@ -22,7 +22,7 @@ On an x86_64 Arch Linux host:
 sudo pacman -Syu --needed archiso base-devel
 git clone https://github.com/TechAdityaBRO/AdityaLinux.git
 cd AdityaLinux
-./scripts/build-iso.sh
+bash scripts/build-iso.sh
 ```
 
 The ISO is written to `out/`; temporary files are written to `work/`. The build script stages custom files over Archiso's official `releng` profile so upstream BIOS and UEFI boot assets are retained.
@@ -36,7 +36,7 @@ Boot the ISO and open **Install Aditya Linux** from the application launcher. It
 After installing the Arch base and rebooting, clone this repository and run:
 
 ```sh
-sudo ./scripts/aditya-post-install.sh
+sudo bash scripts/aditya-post-install.sh
 ```
 
 This installs the Hyprland desktop packages and applies Aditya's configuration to your user account.
@@ -44,7 +44,7 @@ This installs the Hyprland desktop packages and applies Aditya's configuration t
 ## Optional security toolkit
 
 ```sh
-sudo ./scripts/install-security-tools.sh
+sudo bash scripts/install-security-tools.sh
 ```
 
 See [the security toolkit guide](docs/security-toolkit.md). BlackArch is a separate repository and is not enabled automatically. Kali's Debian package repositories are not used on this Arch-based system.
