@@ -23,7 +23,7 @@ The repository stores Aditya's packages and root-filesystem overlay in `archiso/
 
 ```sh
 sudo pacman -Syu --needed archiso base-devel
-./scripts/build-iso.sh
+bash scripts/build-iso.sh
 ```
 
 The ISO is written to `out/`; temporary build files are written to `work/`. The script stages the official releng profile before overlaying Aditya customizations.
