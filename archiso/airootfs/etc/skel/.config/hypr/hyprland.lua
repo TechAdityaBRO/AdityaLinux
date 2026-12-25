@@ -89,7 +89,7 @@ end
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
-    hl.exec_cmd("nwg-dock-hyprland -d -i 48 -mb 10 -ml 12 -mr 12 -x")
+    hl.exec_cmd("nwg-dock-hyprland -d -i 52 -mb 12 -ml 16 -mr 16 -x")
     hl.exec_cmd("hyprpolkitagent")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("swaybg -c '#11131d'")
