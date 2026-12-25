@@ -20,7 +20,7 @@ The ISO is a live development environment. It is not yet an installer with an Ad
 Install the build dependencies:
 
 ```sh
-sudo pacman -Syu --needed archiso base-devel cmake ninja qt6-base
+sudo pacman -Syu --needed archiso base-devel
 ```
 
 Build the image:
