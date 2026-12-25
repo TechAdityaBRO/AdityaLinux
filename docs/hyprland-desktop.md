@@ -1,19 +1,19 @@
 # Aditya Linux desktop
 
-Aditya Linux now targets a Hyprland-first Wayland session. The default profile ships a preconfigured desktop rather than treating the earlier Qt Widgets preview as the main session.
+Aditya Linux targets a Hyprland-first Wayland session. The default profile ships a preconfigured desktop rather than treating the earlier Qt Widgets preview as the main session.
 
 ## Desktop stack
 
 - **Hyprland** — Wayland compositor, Lua configuration, animated windows and workspaces.
 - **Waybar** — translucent top status bar.
-- **nwg-dock-hyprland** — centered, autohiding macOS-inspired dock with enlarged hover icons.
+- **nwg-dock-hyprland** — centered, autohiding macOS-inspired dock with hover-enlarged icons.
 - **hyprlauncher** — application search and launch.
 - **Kitty + Thunar** — terminal and file manager.
 - **nwg-look / nwg-displays** — appearance and display configuration.
 - **hyprlock / hypridle / hyprpolkitagent** — locking, idle handling and privilege prompts.
-- **swaybg** — safe dark fallback background until a user chooses a wallpaper.
+- **swaybg** — safe dark fallback background; no third-party wallpaper artwork is bundled yet.
 
-The palette combines deep indigo, soft violet and Aditya crimson. Panels use translucent surfaces, rounded corners and compositor blur to create a liquid-glass impression. The included wallpapers directory is intentionally user-customizable: only use artwork you have permission to use.
+The palette combines deep indigo, soft violet and Aditya crimson. Panels use translucent surfaces, rounded corners and compositor blur to create a liquid-glass impression.
 
 ## Default keyboard shortcuts
 
@@ -31,15 +31,15 @@ The palette combines deep indigo, soft violet and Aditya crimson. Panels use tra
 
 ## Dock interaction
 
-The dock is autohiding at the bottom edge. App icons use a larger base size and GTK hover styling to enlarge when the pointer moves over them. The exact hover transition depends on the GTK theme/runtime and should be checked on real hardware; this is not a macOS dock clone.
+The dock autohides at the bottom edge. Its GTK theme uses a translucent rounded surface, hover lift, and a larger icon scale on pointer hover. The compositor and dock run as separate processes. GTK theme/runtime differences can affect transition smoothness, so the result still needs graphical VM and hardware testing.
 
 ## Rust direction
 
-Hyprland is a C++ Wayland compositor, not a Rust compositor. The desktop is designed to allow Rust-based Aditya shell services and widgets to be added as separate components. This first default-session change does not claim that the shell itself is already implemented in Rust.
+Hyprland is a C++ Wayland compositor, not a Rust compositor. The desktop is designed to allow Rust-based Aditya shell services and widgets to be added as separate components. This default-session change does not claim that the shell itself is already implemented in Rust.
 
 ## Security-focused workstation
 
-The base remains Arch Linux with normal user permissions. The default image focuses on defensive diagnostics and system hardening; it does not automatically install a huge offensive-testing suite. Security tools should be added as separately documented, reviewed packages.
+The base image remains a general Arch Linux live environment. The optional curated security toolkit is documented in [security-toolkit.md](security-toolkit.md). BlackArch is a separate unofficial repository and is not enabled by default; Kali's Debian package repositories are not used.
 
 ## Testing
 
