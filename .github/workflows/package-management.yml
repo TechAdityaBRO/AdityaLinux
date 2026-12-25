@@ -1,0 +1,47 @@
+name: Package management checks
+
+on:
+  pull_request:
+    paths:
+      - "desktop/packages.x86_64"
+      - "scripts/aditya-apt"
+      - "scripts/install-apt-compat.sh"
+      - "scripts/install-paru.sh"
+      - "scripts/aditya-post-install.sh"
+      - "docs/package-management.md"
+      - ".github/workflows/package-management.yml"
+  push:
+    branches: [main]
+    paths:
+      - "desktop/packages.x86_64"
+      - "scripts/aditya-apt"
+      - "scripts/install-apt-compat.sh"
+      - "scripts/install-paru.sh"
+      - "scripts/aditya-post-install.sh"
+      - "docs/package-management.md"
+      - ".github/workflows/package-management.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  shell-validation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate package-management scripts
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for script in \
+            scripts/aditya-apt \
+            scripts/install-apt-compat.sh \
+            scripts/install-paru.sh \
+            scripts/aditya-post-install.sh; do
+            bash -n "$script"
+          done
+          grep -qx 'distrobox' <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' desktop/packages.x86_64)
+          grep -qx 'podman' <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' desktop/packages.x86_64)
+          grep -qx 'git' <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' desktop/packages.x86_64)
+          grep -q 'install-apt-compat.sh' scripts/aditya-post-install.sh
+          echo "Package-management scripts passed Bash syntax and manifest checks."
