@@ -13,6 +13,11 @@ airootfs_image_tool_options=("-comp" "xz" "-b" "1M")
 file_permissions=(
   ["/etc/shadow"]="0:0:400"
   ["/root"]="0:0:750"
+  ["/root/.automated_script.sh"]="0:0:755"
+  ["/root/.gnupg"]="0:0:700"
+  ["/usr/local/bin/choose-mirror"]="0:0:755"
+  ["/usr/local/bin/Installation_guide"]="0:0:755"
+  ["/usr/local/bin/livecd-sound"]="0:0:755"
   ["/etc/sudoers.d/99-aditya-live"]="0:0:440"
   ["/usr/local/bin/aditya-installer"]="0:0:755"
 )
