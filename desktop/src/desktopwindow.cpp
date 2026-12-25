@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
+#include <QSizePolicy>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QList>
