@@ -7,7 +7,7 @@ Aditya Linux keeps the default live image lean. The optional toolkit is inspired
 From the repository checkout on an installed Aditya Linux system:
 
 ```sh
-sudo ./scripts/install-security-tools.sh
+sudo bash scripts/install-security-tools.sh
 ```
 
 The profile uses packages from the official Arch Linux repositories:
