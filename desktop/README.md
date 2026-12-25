@@ -1,6 +1,6 @@
 # Aditya Desktop — legacy Qt UI prototype
 
-The first desktop deliverable is a native C++ / Qt 6 Widgets application.
+This native C++ / Qt 6 Widgets application remains a standalone design prototype. The default ISO desktop is now Hyprland; see `docs/hyprland-desktop.md`.
 
 ## Implemented
 
