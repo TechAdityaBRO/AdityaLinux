@@ -7,14 +7,14 @@ and registers `PGlove` in `/usr/share/applications/pglove.desktop`.
 
 ## Install
 
-After installing the Arch base and running the Aditya Linux post-install setup:
+The standard `sudo bash scripts/aditya-post-install.sh` flow installs PGlove automatically. To install or reinstall it later, run:
 
 ```sh
 sudo bash scripts/install-pglove.sh
 ```
 
-The script builds the Arch package as the logged-in desktop user, verifies the
-pinned upstream release archive with SHA-256, and installs it through pacman.
+The installer builds the Arch package as the logged-in desktop user, verifies the
+pinned upstream release archive with SHA-256, installs runtime dependencies, and installs the browser through pacman.
 It does not disable Chromium's sandbox. The CEF `chrome-sandbox` helper is
 installed root-owned with the required setuid mode by the package.
 
