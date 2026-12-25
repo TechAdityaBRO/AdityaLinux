@@ -28,7 +28,7 @@ The installer milestone lays down a bootable Arch base. To install the Aditya de
 ```sh
 git clone https://github.com/TechAdityaBRO/AdityaLinux.git
 cd AdityaLinux
-sudo ./scripts/aditya-post-install.sh
+sudo bash scripts/aditya-post-install.sh
 ```
 
 The post-install script installs the supported desktop package set, copies the Aditya Hyprland configuration into the invoking user's home directory, and enables NetworkManager and AppArmor. Reboot after it completes.
