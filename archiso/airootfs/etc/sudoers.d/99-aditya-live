@@ -1,0 +1,2 @@
+# Live ISO only; this ephemeral account is not created on installed systems.
+aditya ALL=(ALL:ALL) NOPASSWD: ALL
