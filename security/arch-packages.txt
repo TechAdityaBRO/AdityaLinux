@@ -1,0 +1,15 @@
+# Optional defensive and network-diagnostics toolkit from official Arch repositories.
+# Install with: ./scripts/install-security-tools.sh
+nmap
+wireshark-qt
+tcpdump
+traceroute
+mtr
+iperf3
+bind
+whois
+ethtool
+apparmor
+clamav
+firejail
+lynis
