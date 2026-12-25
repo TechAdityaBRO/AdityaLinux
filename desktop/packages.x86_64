@@ -43,6 +43,7 @@ inter-font
 adwaita-icon-theme
 papirus-icon-theme
 desktop-file-utils
+curl
 xorg-server-xvfb
 xorg-xwayland
 
