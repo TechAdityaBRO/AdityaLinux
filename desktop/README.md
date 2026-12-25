@@ -15,7 +15,7 @@ This native C++ / Qt 6 Widgets application remains a standalone design prototype
 
 This is a native UI prototype, not yet a Wayland compositor or complete desktop session. App tiles currently show prototype notices; they do not launch real applications or control system services.
 
-The Archiso build workflow compiles this application and places the executable in the live image at `/usr/local/bin/aditya-desktop`. The live image includes Cage and Qt's Wayland platform support for manual preview sessions. Automatic graphical login and desktop-session startup are not implemented yet.
+The current Archiso image no longer installs this prototype as its default session. It is retained for UI experiments and can be built separately using the instructions below.
 
 ## Build on Arch Linux
 
