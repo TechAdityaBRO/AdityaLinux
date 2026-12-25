@@ -1,22 +1,23 @@
 # Aditya Linux language map
 
-The distribution base is Arch Linux. Languages are introduced only where they have a clear responsibility; they are not all installed into the base image.
+Aditya Linux uses the right language for each layer rather than forcing every component into one stack.
 
-| Language | Intended responsibility | Status |
+| Language | Responsibility | Status |
 |---|---|---|
-| C++ | Native Aditya Desktop shell and reusable UI components | UI prototype started |
-| C | Low-level Linux / Wayland integration and compositor-facing interfaces | Planned |
-| C3 | Small systems components where its C interoperability is useful | Planned; evaluate before adoption |
-| Rust | Background services and security-sensitive system utilities | Planned |
-| C# | Optional graphical administration and configuration tools | Planned |
-| Python | Build helpers, asset checks, localization validation, and developer tooling | Planned |
+| C++ | Earlier Qt desktop prototype and native integrations | Prototype retained |
+| C | Low-level Linux / Wayland integration | Planned |
+| C3 | Small systems components where C interoperability is useful | Evaluating |
+| Rust | Aditya shell services, widgets and security-sensitive utilities | Planned |
+| C# | Optional administration tools | Planned |
+| Python | Build helpers, asset checks and localization tooling | Planned |
+| Lua | Hyprland's current desktop configuration | Default session configuration |
 
-## Sanskrit UI reference
-
-The project at [tusharsadhwani/sanskrit](https://github.com/tusharsadhwani/sanskrit) is a Python package that enables Sanskrit-style Python syntax. It is not a widget toolkit or a desktop framework. Aditya Desktop uses a small set of Sanskrit-script labels as optional UI localization; the upstream package is not copied, vendored, or required at runtime.
-
-The first prototype includes an English / Sanskrit text toggle. The translations are a design preview and should be reviewed by fluent Sanskrit speakers before being treated as final localization.
+Hyprland is a C++ Wayland compositor with a Lua configuration interface. Rust components will be separate applications/services integrated into the session; the compositor itself is not written in Rust.
 
 ## Dependency rule
 
-Do not add a language runtime or framework to the base installation just to satisfy a language checklist. Each module must justify its runtime cost and communicate through a documented interface.
+Do not add a language runtime just to satisfy a checklist. Each module must justify its runtime cost and communicate through a documented interface.
+
+## Sanskrit UI reference
+
+The project at [tusharsadhwani/sanskrit](https://github.com/tusharsadhwani/sanskrit) is a Python package, not a GUI toolkit. The earlier Qt prototype retains a small localization preview; the default Hyprland session is currently English-first.

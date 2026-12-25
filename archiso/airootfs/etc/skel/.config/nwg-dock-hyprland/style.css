@@ -1,0 +1,47 @@
+window {
+  background: rgba(18, 20, 32, 0.76);
+  border: 1px solid rgba(231, 75, 105, 0.34);
+  border-radius: 22px;
+}
+
+#box {
+  padding: 9px 12px;
+}
+
+button, image {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #f2efff;
+}
+
+button {
+  padding: 5px 7px;
+  margin: 2px 4px;
+  border-radius: 14px;
+  transition: all 160ms ease-in-out;
+}
+
+button:hover {
+  background: rgba(233, 224, 255, 0.14);
+  padding: 2px 10px;
+  margin-top: -5px;
+}
+
+button image {
+  -gtk-icon-transform: scale(1);
+  transition: all 160ms ease-in-out;
+}
+
+button:hover image {
+  -gtk-icon-transform: scale(1.28);
+}
+
+#active {
+  border-bottom: 2px solid #ed5575;
+}
+
+button:focus {
+  outline: 1px solid rgba(237, 85, 117, 0.75);
+  box-shadow: none;
+}

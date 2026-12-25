@@ -30,16 +30,48 @@ usbutils
 pciutils
 mesa
 
-# Aditya Desktop runtime and Wayland preview session
-cage
-qt6-base
-qt6-wayland
+# Hyprland Wayland desktop and liquid-glass shell
+hyprland
+hypridle
+hyprlock
+hyprpolkitagent
+hyprlauncher
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+waybar
+nwg-dock-hyprland
+kitty
+thunar
+nwg-look
+adwaita-icon-theme
+papirus-icon-theme
+nwg-displays
+swaybg
+network-manager-applet
+pavucontrol
+polkit
+wl-clipboard
+grim
+slurp
+brightnessctl
+pipewire
+pipewire-pulse
+wireplumber
 wayland
 wayland-protocols
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 ttf-dejavu
+inter-font
+
+# Defensive security and system-audit utilities
+apparmor
+clamav
+firejail
+lynis
+tcpdump
+wireshark-qt
 
 # Useful live environment tools
 bash-completion

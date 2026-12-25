@@ -11,16 +11,16 @@ Aditya Linux is an Arch Linux derivative. We use the official **Archiso** toolin
 - Package manager: pacman
 - Filesystem utilities: Btrfs, ext4, FAT, exFAT, NTFS and XFS tools
 - Networking: NetworkManager and iwd
-- Desktop preview runtime: Qt 6, Wayland and Cage
+- Default desktop: Hyprland (Wayland), Lua configuration, Waybar and nwg-dock-hyprland
 
-The ISO is a live development environment. It is not yet an installer with an Aditya-branded guided installation flow, and the desktop shell is still a prototype.
+The ISO is a live development environment. It is not yet an installer with an Aditya-branded guided installation flow. The default desktop configuration is under `archiso/airootfs/etc/skel/.config/`; see [the Hyprland desktop guide](hyprland-desktop.md).
 
 ## Build on Arch Linux
 
 Install the build dependencies:
 
 ```sh
-sudo pacman -Syu --needed archiso base-devel cmake ninja qt6-base
+sudo pacman -Syu --needed archiso base-devel
 ```
 
 Build the image:
