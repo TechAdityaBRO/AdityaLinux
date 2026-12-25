@@ -6,9 +6,10 @@ The first desktop deliverable is a native C++ / Qt 6 Widgets application.
 
 - Full-screen desktop canvas with a dark steel and crimson visual system.
 - Status rail with live local clock and date.
-- Expandable application launcher with search field and app tiles.
+- Expandable application launcher with live app-name filtering, clearable search, and larger app tiles.
 - Quick-controls panel and bottom dock.
 - English / Sanskrit-script text toggle for selected UI labels.
+- Original orbital wallpaper motif with layered crimson/violet ambient lighting and a quiet blueprint grid.
 
 ## Status
 
@@ -30,4 +31,5 @@ cmake --build build/desktop
 1. Replace prototype notices with real application launching and desktop services.
 2. Split launcher, dock, and quick settings into reusable components.
 3. Add keyboard navigation, accessibility, and configurable themes.
+4. Add a real app catalog and launch installed applications from the launcher.
 4. Build the Aditya compositor and connect the shell to it.
