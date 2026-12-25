@@ -1,5 +1,6 @@
 # Base system and firmware
 base
+base-devel
 linux
 linux-firmware
 amd-ucode
@@ -41,6 +42,10 @@ ttf-dejavu
 inter-font
 adwaita-icon-theme
 papirus-icon-theme
+desktop-file-utils
+curl
+xorg-server-xvfb
+xorg-xwayland
 
 # Defensive system services
 apparmor

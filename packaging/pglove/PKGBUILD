@@ -1,0 +1,93 @@
+# Maintainer: Aditya Linux Project
+pkgname=pglove-browser
+pkgver=2.0.12
+pkgrel=1
+pkgdesc="PGlove native Chromium browser for Aditya Linux"
+arch=('x86_64')
+url="https://github.com/TechAdityaBRO/PGlove"
+license=('custom')
+depends=(
+  'alsa-lib'
+  'at-spi2-core'
+  'at-spi2-atk'
+  'cairo'
+  'dbus'
+  'expat'
+  'fontconfig'
+  'freetype2'
+  'gcc-libs'
+  'glib2'
+  'glibc'
+  'gtk3'
+  'libcups'
+  'libdrm'
+  'libevent'
+  'libffi'
+  'libpulse'
+  'libva'
+  'libvpx'
+  'libwebp'
+  'libx11'
+  'libxcb'
+  'libxcomposite'
+  'libxdamage'
+  'libxext'
+  'libxfixes'
+  'libxkbcommon'
+  'libxrandr'
+  'libxrender'
+  'libxshmfence'
+  'libxss'
+  'libxtst'
+  'mesa'
+  'nspr'
+  'nss'
+  'opus'
+  'pango'
+  're2'
+  'snappy'
+  'systemd-libs'
+  'wayland'
+)
+source=("https://github.com/TechAdityaBRO/PGlove/releases/download/v${pkgver}/PGlove-linux-x64-v${pkgver}.tar.gz")
+sha256sums=('83c5d118db43f89c570f284893cf037d2accc8d16d2c109d1e9afd8c90d8de18')
+
+prepare() {
+  mkdir -p "${srcdir}/runtime"
+  tar -xzf "${srcdir}/PGlove-linux-x64-v${pkgver}.tar.gz" -C "${srcdir}/runtime"
+  for required in PGlove libcef.so icudtl.dat chrome-sandbox CEF-LICENSE.txt THIRD-PARTY-NOTICES.txt MPL-2.0.txt BUILD-INFO.txt; do
+    [[ -e "${srcdir}/runtime/${required}" ]] || {
+      error "PGlove release archive is missing required runtime file: ${required}"
+      return 1
+    }
+  done
+}
+
+package() {
+  install -d "${pkgdir}/opt/pglove"
+  cp -a "${srcdir}/runtime/." "${pkgdir}/opt/pglove/"
+  install -Dm755 "${srcdir}/runtime/PGlove" "${pkgdir}/opt/pglove/PGlove"
+  # CEF's sandbox helper must be root-owned and setuid after package install.
+  install -Dm4755 "${srcdir}/runtime/chrome-sandbox" "${pkgdir}/opt/pglove/chrome-sandbox"
+  install -d "${pkgdir}/usr/bin"
+  ln -s /opt/pglove/PGlove "${pkgdir}/usr/bin/pglove"
+  install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/pglove.desktop" <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PGlove
+GenericName=Web Browser
+Comment=Browse the web with PGlove
+Exec=/usr/bin/pglove %U
+Icon=web-browser
+Terminal=false
+StartupNotify=true
+StartupWMClass=PGlove
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+DESKTOP
+  install -Dm644 "${srcdir}/runtime/CEF-LICENSE.txt" "${pkgdir}/usr/share/licenses/${pkgname}/CEF-LICENSE.txt"
+  install -Dm644 "${srcdir}/runtime/THIRD-PARTY-NOTICES.txt" "${pkgdir}/usr/share/licenses/${pkgname}/THIRD-PARTY-NOTICES.txt"
+  install -Dm644 "${srcdir}/runtime/MPL-2.0.txt" "${pkgdir}/usr/share/licenses/${pkgname}/MPL-2.0.txt"
+  install -Dm644 "${srcdir}/runtime/BUILD-INFO.txt" "${pkgdir}/usr/share/doc/${pkgname}/BUILD-INFO.txt"
+}
