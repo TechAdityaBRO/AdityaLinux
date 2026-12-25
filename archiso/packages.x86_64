@@ -43,9 +43,10 @@ nwg-dock-hyprland
 kitty
 thunar
 nwg-look
+adwaita-icon-theme
+papirus-icon-theme
 nwg-displays
 swaybg
-swayidle
 network-manager-applet
 pavucontrol
 polkit
