@@ -1,6 +1,6 @@
 # Package management in Aditya Linux
 
-Aditya Linux is Arch-based. The host package database and system updates are managed by **Pacman**. AUR support and Debian APT compatibility are separate optional workflows; they do not replace Pacman.
+Aditya Linux is Arch-based. The host package database and system updates are managed by **Pacman**. AUR support and Debian APT compatibility are separate workflows; they do not replace Pacman.
 
 ## Pacman (native host)
 
@@ -47,7 +47,7 @@ apt shell
 
 These commands run inside the Debian container. They do not install .deb packages into the Arch host, do not register Debian packages in Pacman, and do not provide host driver or system-library management. Use this for Debian userland applications and tools that work in a container.
 
-The container uses the current user's home integration provided by Distrobox. As with any container, applications that need direct hardware access, special kernel features, system services, or full desktop integration may not work as expected. Review container permissions before running software from outside trusted sources.
+Distrobox shares selected host resources, including the user's home directory, and is designed for integration rather than strong isolation. **Do not treat this container as a security boundary or run untrusted software in it.** Applications that need direct hardware access, special kernel features, system services, or full desktop integration may not work as expected.
 
 ## Troubleshooting
 
