@@ -2,56 +2,59 @@
 
 **UNLEASH THE POWER.**
 
-Aditya Linux is an experimental x86_64 Linux distribution based on Arch Linux, focused on a distinctive Hyprland desktop and an optional security-learning toolkit.
+Aditya Linux is an experimental x86_64 Arch-based distribution focused on a Hyprland desktop, an optional security-learning toolkit and a guided installation experience.
 
-## Current foundation
+## What it is
 
-The distribution image is built with the official [Archiso](https://github.com/archlinux/archiso) tooling and Arch package repositories. The first profile targets x86_64 with BIOS and UEFI boot paths, the Arch Linux kernel, storage utilities, networking tools and a Hyprland Wayland desktop.
+- Arch Linux base, pacman and systemd.
+- Hyprland Wayland desktop with Waybar and a translucent nwg-dock.
+- Archiso live image built on top of the official Arch Linux releng profile.
+- Guided installation launched from the live desktop using Archinstall.
+- Optional defensive network diagnostics and system-audit tools.
 
-This is an experimental live development image, not a stable installer or finished desktop OS.
+This is an early development distribution, not a stable release. Test in a virtual machine first and keep backups before installing to physical hardware.
 
 ## Build the ISO
 
-Build on an x86_64 Arch Linux host:
+On an x86_64 Arch Linux host:
 
 ```sh
 sudo pacman -Syu --needed archiso base-devel
+git clone https://github.com/TechAdityaBRO/AdityaLinux.git
+cd AdityaLinux
 ./scripts/build-iso.sh
 ```
 
-The ISO is written to `out/`; temporary files go to `work/`. GitHub Actions also builds an ISO artifact when the Archiso profile changes on `main`, and supports manual runs from the Actions tab.
+The ISO is written to `out/`; temporary files are written to `work/`. The build script stages custom files over Archiso's official `releng` profile so upstream BIOS and UEFI boot assets are retained.
 
-See [Arch base and image build](docs/arch-base.md) for details and testing notes.
+GitHub Actions builds the ISO in a privileged Arch Linux container and uploads it as a workflow artifact when successful.
 
-## Desktop
+## Install
 
-Aditya Linux uses Hyprland, Waybar and nwg-dock-hyprland with a translucent indigo/violet/crimson theme. See [the desktop guide](docs/hyprland-desktop.md) for shortcuts and current limitations.
+Boot the ISO and open **Install Aditya Linux** from the application launcher. It opens the guided Archinstall interface. Read [the installation guide](docs/installation.md) carefully; selecting a disk layout can erase data on that disk.
+
+After installing the Arch base and rebooting, clone this repository and run:
+
+```sh
+sudo ./scripts/aditya-post-install.sh
+```
+
+This installs the Hyprland desktop packages and applies Aditya's configuration to your user account.
 
 ## Optional security toolkit
-
-Install a curated set of network-diagnostics, packet-analysis and defensive-audit packages:
 
 ```sh
 sudo ./scripts/install-security-tools.sh
 ```
 
-See [the security toolkit guide](docs/security-toolkit.md). BlackArch repository support is documented as an opt-in integration; the full third-party package collection is never installed by default.
-
-## Build the desktop UI prototype separately
-
-```sh
-sudo pacman -S --needed base-devel cmake ninja qt6-base
-cmake -S desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build/desktop
-./build/desktop/aditya-desktop
-```
+See [the security toolkit guide](docs/security-toolkit.md). BlackArch is a separate repository and is not enabled automatically. Kali's Debian package repositories are not used on this Arch-based system.
 
 ## Project structure
 
-- `archiso/` — Archiso profile and live-image configuration.
-- `desktop/` — native C++ / Qt 6 desktop UI prototype.
-- `docs/` — architecture, desktop and security-toolkit notes.
+- `archiso/` — Aditya Archiso overlay and live-session configuration.
+- `desktop/` — installed desktop package profile and native C++ / Qt UI prototype.
+- `docs/` — architecture, installation, desktop and security documentation.
 - `security/` — optional package profile.
-- `scripts/` — ISO and optional toolkit build/install scripts.
+- `scripts/` — ISO build, installer and post-install scripts.
 
 See [the language map](docs/language-map.md) for the intended responsibilities of C, C3, C++, C#, Rust and Python.
