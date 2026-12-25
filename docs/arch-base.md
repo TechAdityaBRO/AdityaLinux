@@ -13,7 +13,7 @@ Aditya Linux is an Arch Linux derivative. We use the official **Archiso** toolin
 - Networking: NetworkManager and iwd
 - Default desktop: Hyprland (Wayland), Lua configuration, Waybar and nwg-dock-hyprland
 
-The ISO is a live development environment. It is not yet an installer with an Aditya-branded guided installation flow, and the desktop shell is still a prototype.
+The ISO is a live development environment. It is not yet an installer with an Aditya-branded guided installation flow. The default desktop configuration is under `archiso/airootfs/etc/skel/.config/`; see [the Hyprland desktop guide](hyprland-desktop.md).
 
 ## Build on Arch Linux
 
