@@ -1,4 +1,4 @@
-# Aditya Desktop — UI Prototype
+# Aditya Desktop — legacy Qt UI prototype
 
 The first desktop deliverable is a native C++ / Qt 6 Widgets application.
 
