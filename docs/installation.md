@@ -31,12 +31,14 @@ cd AdityaLinux
 sudo bash scripts/aditya-post-install.sh
 ```
 
-The post-install script installs the supported desktop package set, copies the Aditya Hyprland configuration into the invoking user's home directory, and enables NetworkManager and AppArmor. Reboot after it completes.
+The post-install script installs the supported desktop package set, configures isolated Debian APT compatibility, copies the Aditya Hyprland configuration into the invoking user's home directory, and enables NetworkManager and AppArmor. It does not automatically install a third-party AUR helper; see [package management](package-management.md) to review and install `paru` yourself. Reboot after it completes.
 
 ## Current limitations
 
 - x86_64 is the first supported target.
 - The ISO still needs UEFI and BIOS VM boot tests and a complete install-to-disk test before it can be called stable.
 - Archinstall menus and configuration can change as Arch Linux rolls forward.
+- APT packages live inside a Debian Distrobox container, not in the Arch host. GUI integration and individual application compatibility vary.
+- AUR packages are unofficial user-submitted build recipes and are not audited by the Aditya Linux project.
 - Secure Boot, automatic dual-boot detection, encrypted custom layouts and recovery workflows are not certified by this project.
 - Do not use this experimental image on a primary machine without backups.
