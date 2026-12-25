@@ -16,6 +16,9 @@ fi
 command -v makepkg >/dev/null || { echo "makepkg is missing; install base-devel first." >&2; exit 1; }
 command -v pacman >/dev/null || { echo "This installer requires an Arch Linux system." >&2; exit 1; }
 
+runtime_deps=(alsa-lib at-spi2-core at-spi2-atk cairo dbus expat fontconfig freetype2 gcc-libs glib2 gtk3 libcups libdrm libevent libffi libpulse libva libvpx libwebp libx11 libxcb libxcomposite libxdamage libxext libxfixes libxkbcommon libxrandr libxrender libxshmfence libxss libxtst mesa nspr nss opus pango re2 snappy systemd-libs wayland)
+pacman -S --needed --noconfirm "${runtime_deps[@]}" desktop-file-utils curl
+
 BUILD_DIR="$(mktemp -d /var/tmp/pglove-package.XXXXXX)"
 cleanup() { rm -rf -- "${BUILD_DIR}"; }
 trap cleanup EXIT
