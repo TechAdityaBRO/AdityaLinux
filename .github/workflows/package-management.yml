@@ -7,6 +7,7 @@ on:
       - "scripts/aditya-apt"
       - "scripts/install-apt-compat.sh"
       - "scripts/install-paru.sh"
+      - "scripts/install-homebrew.sh"
       - "scripts/aditya-post-install.sh"
       - "docs/package-management.md"
       - ".github/workflows/package-management.yml"
@@ -17,6 +18,7 @@ on:
       - "scripts/aditya-apt"
       - "scripts/install-apt-compat.sh"
       - "scripts/install-paru.sh"
+      - "scripts/install-homebrew.sh"
       - "scripts/aditya-post-install.sh"
       - "docs/package-management.md"
       - ".github/workflows/package-management.yml"
@@ -29,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Validate package-management scripts
+      - name: Validate package-management scripts and package manifest
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -37,11 +39,18 @@ jobs:
             scripts/aditya-apt \
             scripts/install-apt-compat.sh \
             scripts/install-paru.sh \
+            scripts/install-homebrew.sh \
             scripts/aditya-post-install.sh; do
             bash -n "$script"
           done
-          grep -qx 'distrobox' <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' desktop/packages.x86_64)
-          grep -qx 'podman' <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' desktop/packages.x86_64)
-          grep -qx 'git' <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' desktop/packages.x86_64)
+          packages="$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' desktop/packages.x86_64)"
+          for package in distrobox podman git python python-pip python-pipx nodejs npm pnpm procps-ng file; do
+            grep -qx "$package" <<< "$packages" || {
+              echo "Required package missing from desktop/packages.x86_64: $package" >&2
+              exit 1
+            }
+          done
           grep -q 'install-apt-compat.sh' scripts/aditya-post-install.sh
-          echo "Package-management scripts passed Bash syntax and manifest checks."
+          grep -q 'python -m venv' docs/package-management.md
+          grep -q 'Chocolatey (Windows only)' docs/package-management.md
+          echo "Package-manager scripts and manifest checks passed."
