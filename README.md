@@ -8,7 +8,7 @@ Aditya Linux is an experimental x86_64 Arch-based distribution focused on a Hypr
 
 - Arch Linux base with **Pacman** as the native system package manager.
 - Optional **AUR** support through the user-installed `paru` helper; AUR build scripts remain community-maintained and must be reviewed.
-- **APT compatibility** through an isolated Debian Distrobox container. The host remains Arch; Debian packages are not installed into the host filesystem.
+- **APT compatibility** through a Debian Distrobox container. The host remains Arch; Debian packages are not installed into the host filesystem.
 - Hyprland Wayland desktop with Waybar and a translucent nwg-dock.
 - Archiso live image built on top of the official Arch Linux releng profile.
 - Guided installation launched from the live desktop using Archinstall.
@@ -38,7 +38,7 @@ paru -S package-name
 
 AUR packages are community-submitted build recipes, not official Arch binaries. Read each PKGBUILD and its sources before building; use AUR packages at your own risk.
 
-### APT — isolated Debian environment
+### APT — Debian container
 
 ```sh
 apt update
@@ -47,7 +47,7 @@ apt install package-name
 apt remove package-name
 ```
 
-The first `apt` command creates a persistent Debian stable Distrobox container. APT installs packages inside that container only. To open its shell, run `apt shell`. This is compatibility for Debian userland applications and tools, not a way to install .deb packages into the Arch host.
+The first `apt` command creates a persistent Debian stable Distrobox container. APT installs packages inside that container only. To open its shell, run `apt shell`. This is compatibility for Debian userland applications and tools, not a way to install .deb packages into the Arch host. Distrobox integrates with the host and is not intended to be a security boundary.
 
 ## Build the ISO
 
@@ -74,7 +74,7 @@ After installing the Arch base and rebooting, clone this repository and run:
 sudo bash scripts/aditya-post-install.sh
 ```
 
-This installs the Hyprland desktop packages, isolated Debian APT compatibility, applies Aditya's configuration, builds and installs the verified PGlove Arch package, and registers PGlove in the application launcher. See [PGlove integration and validation](docs/pglove.md) and [package management](docs/package-management.md).
+This installs the Hyprland desktop packages, Debian APT compatibility, applies Aditya's configuration, builds and installs the verified PGlove Arch package, and registers PGlove in the application launcher. See [PGlove integration and validation](docs/pglove.md) and [package management](docs/package-management.md).
 
 ## Optional security toolkit
 
