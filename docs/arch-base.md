@@ -11,7 +11,7 @@ Aditya Linux is an Arch Linux derivative. We use the official **Archiso** toolin
 - Package manager: pacman
 - Filesystem utilities: Btrfs, ext4, FAT, exFAT, NTFS and XFS tools
 - Networking: NetworkManager and iwd
-- Desktop preview runtime: Qt 6, Wayland and Cage
+- Default desktop: Hyprland (Wayland), Lua configuration, Waybar and nwg-dock-hyprland
 
 The ISO is a live development environment. It is not yet an installer with an Aditya-branded guided installation flow, and the desktop shell is still a prototype.
 
