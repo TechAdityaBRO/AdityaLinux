@@ -31,8 +31,11 @@ usermod -aG wheel "$TARGET_USER"
 systemctl enable NetworkManager.service
 systemctl enable apparmor.service
 
+echo "Installing the native PGlove browser package..."
+bash "$ROOT_DIR/scripts/install-pglove.sh"
+
 cat <<'DONE'
-Aditya Linux desktop packages and configuration are installed.
+Aditya Linux desktop packages, PGlove and configuration are installed.
 Reboot to start Hyprland. If your GPU or display is unsupported, switch to a
 TTY with Ctrl+Alt+F2 and inspect the system logs before changing settings.
 DONE

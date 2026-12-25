@@ -2,7 +2,7 @@
 
 **UNLEASH THE POWER.**
 
-Aditya Linux is an experimental x86_64 Arch-based distribution focused on a Hyprland desktop, an optional security-learning toolkit and a guided installation experience.
+Aditya Linux is an experimental x86_64 Arch-based distribution focused on a Hyprland desktop, PGlove browser integration, an optional security-learning toolkit and a guided installation experience.
 
 ## What it is
 
@@ -10,6 +10,7 @@ Aditya Linux is an experimental x86_64 Arch-based distribution focused on a Hypr
 - Hyprland Wayland desktop with Waybar and a translucent nwg-dock.
 - Archiso live image built on top of the official Arch Linux releng profile.
 - Guided installation launched from the live desktop using Archinstall.
+- PGlove installed as a native Arch package with a launcher entry and bundled CEF runtime.
 - Optional defensive network diagnostics and system-audit tools.
 
 This is an early development distribution, not a stable release. Test in a virtual machine first and keep backups before installing to physical hardware.
@@ -25,7 +26,7 @@ cd AdityaLinux
 bash scripts/build-iso.sh
 ```
 
-The ISO is written to `out/`; temporary files are written to `work/`. The build script stages custom files over Archiso's official `releng` profile so upstream BIOS and UEFI boot assets are retained.
+The ISO is written to `out/`; temporary files are written to `work/`. The build script stages custom files over Archiso's official `releng` profile so upstream BIOS and UEFI boot assets are retained. The BIOS profile requires the `syslinux` package.
 
 GitHub Actions builds the ISO in a privileged Arch Linux container and uploads it as a workflow artifact when successful.
 
@@ -39,7 +40,13 @@ After installing the Arch base and rebooting, clone this repository and run:
 sudo bash scripts/aditya-post-install.sh
 ```
 
-This installs the Hyprland desktop packages and applies Aditya's configuration to your user account.
+This installs the Hyprland desktop packages and applies Aditya's configuration to your user account. Then install PGlove:
+
+```sh
+sudo bash scripts/install-pglove.sh
+```
+
+PGlove is installed as a pacman-managed application and appears in the application launcher. See [PGlove integration and validation](docs/pglove.md).
 
 ## Optional security toolkit
 
@@ -53,7 +60,8 @@ See [the security toolkit guide](docs/security-toolkit.md). BlackArch is a separ
 
 - `archiso/` — Aditya Archiso overlay and live-session configuration.
 - `desktop/` — installed desktop package profile and native C++ / Qt UI prototype.
-- `docs/` — architecture, installation, desktop and security documentation.
+- `packaging/pglove/` — reproducible Arch package definition for PGlove.
+- `docs/` — architecture, installation, desktop, PGlove and security documentation.
 - `security/` — optional package profile.
 - `scripts/` — ISO build, installer and post-install scripts.
 

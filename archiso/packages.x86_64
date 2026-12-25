@@ -5,6 +5,9 @@ linux-firmware
 amd-ucode
 intel-ucode
 
+# BIOS/UEFI boot support (syslinux is required by the BIOS profile)
+syslinux
+
 # Installation, storage and recovery
 archinstall
 arch-install-scripts
