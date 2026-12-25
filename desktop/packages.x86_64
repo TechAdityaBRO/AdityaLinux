@@ -9,10 +9,24 @@ sudo
 networkmanager
 git
 
+# Python development: pip for virtual environments; pipx for standalone CLI apps.
+python
+python-pip
+python-pipx
+
+# JavaScript development
+nodejs
+npm
+pnpm
+
 # Package-management compatibility
-# Pacman remains native; Distrobox + Podman provide an isolated Debian userspace for APT.
+# Pacman remains native; Distrobox + Podman provide a Debian userspace for APT.
 distrobox
 podman
+
+# Homebrew prerequisites (Homebrew itself is an optional user install)
+procps-ng
+file
 
 # Hyprland desktop
 hyprland
