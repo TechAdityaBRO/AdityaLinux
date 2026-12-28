@@ -1,11 +1,15 @@
 # Automated desktop capture
 
-The **Boot Aditya Linux and capture desktop** GitHub Actions workflow downloads a published Aditya Linux ISO, boots it in QEMU using software emulation, and saves a screenshot from QEMU's virtual display framebuffer.
+The **Boot Aditya Linux and capture desktop** workflow downloads the newest published Aditya Linux release that actually contains an ISO, boots it in QEMU using software emulation, and saves a screenshot from QEMU's virtual framebuffer.
 
 ## When it runs
 
 - Automatically after the **Build and publish Aditya Linux ISO** workflow completes successfully on `main`.
-- Manually from **Actions → Boot Aditya Linux and capture desktop → Run workflow**. Optionally provide a release tag; leave it blank to use the latest release.
+- Manually from **Actions → Boot Aditya Linux and capture desktop → Run workflow**. No inputs are required.
+
+## Release selection
+
+The workflow does not construct a release tag from an Actions run number and does not accept a free-form tag input. It checks up to the latest 30 non-draft, non-prerelease releases and selects the newest one with an attached `.iso` asset. This avoids guessed tags and incorrect text being treated as a release tag.
 
 ## Output
 
@@ -15,7 +19,7 @@ The run uploads an artifact named `aditya-linux-<tag>-vm-capture` containing:
 - `serial.log` and `qemu.log` — boot and emulator diagnostics, when available.
 - `README.txt` — capture metadata and review note.
 
-The workflow waits four minutes after QEMU starts to allow the live environment to autologin and start Hyprland, Waybar and the dock. It does not claim that the graphical session succeeded merely because QEMU produced an image: inspect the artifact and confirm that the desktop is visible before using it in the project README or website. If the image shows a boot menu, console, error, or blank screen, treat the run as a failed desktop test and fix the boot/session issue first.
+The workflow waits four minutes after QEMU starts. A screenshot being generated is not proof that Hyprland reached the desktop: inspect the image and logs. If it shows a boot menu, console, error, or blank screen, treat that as a failed desktop test and fix the guest boot/session separately before publishing the image.
 
 ## Local reproduction
 
