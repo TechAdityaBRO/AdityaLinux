@@ -6,11 +6,6 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: "Release tag to boot (leave blank to use the latest release)"
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -24,33 +19,44 @@ jobs:
     name: Boot ISO in QEMU and capture the real framebuffer
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Install QEMU and capture utilities
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends qemu-system-x86 socat imagemagick
 
-      - name: Resolve release and download ISO
+      - name: Find the newest published release that contains an ISO
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_TAG: ${{ inputs.release_tag }}
-          UPSTREAM_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
-          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
         run: |
           set -Eeuo pipefail
-          if [[ -n "$INPUT_TAG" ]]; then
-            tag="$INPUT_TAG"
-          elif [[ "$EVENT_NAME" == "workflow_run" ]]; then
-            tag="v0.1.$UPSTREAM_RUN_NUMBER"
-          else
-            tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')"
-          fi
-          [[ -n "$tag" && "$tag" != "null" ]] || { echo "Could not resolve an ISO release tag." >&2; exit 1; }
+          releases="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 30 --json tagName,isDraft,isPrerelease)"
+          tag=""
+          while IFS= read -r candidate; do
+            [[ -n "$candidate" ]] || continue
+            has_iso="$(gh release view "$candidate" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name | select(test("\\.iso$"; "i"))] | length > 0')"
+            if [[ "$has_iso" == "true" ]]; then
+              tag="$candidate"
+              break
+            fi
+          done < <(jq -r '.[] | select(.isDraft == false and .isPrerelease == false) | .tagName' <<< "$releases")
+
+          [[ -n "$tag" ]] || {
+            echo "No published release containing an ISO was found in the latest 30 releases." >&2
+            gh release list --repo "$GITHUB_REPOSITORY" --limit 30
+            exit 1
+          }
+
           mkdir -p iso screenshots
+          echo "Selected release: $tag"
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.iso' --dir iso
-          iso="$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
-          [[ -n "$iso" && -s "$iso" ]] || { echo "No non-empty ISO found in release $tag." >&2; exit 1; }
+          iso="$(find iso -maxdepth 1 -type f -iname '*.iso' -print -quit)"
+          [[ -n "$iso" && -s "$iso" ]] || {
+            echo "Release $tag was listed with an ISO but the ISO download is missing or empty." >&2
+            exit 1
+          }
           echo "ISO_PATH=$iso" >> "$GITHUB_ENV"
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
           ls -lh "$iso"
@@ -92,12 +98,8 @@ jobs:
           done
           [[ -S "$monitor" ]] || { echo "QEMU monitor did not become ready." >&2; exit 1; }
 
-          # Give Archiso time to boot, autologin the live user and start Hyprland,
-          # Waybar and the Aditya dock. This is a real VM framebuffer capture.
-          for elapsed in $(seq 1 24); do
-            kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
-            sleep 10
-          done
+          sleep 240
+          kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
 
           printf 'screendump %s\n' "$RUNNER_TEMP/aditya-live.ppm" | socat -T 10 - "UNIX-CONNECT:$monitor"
           [[ -s "$RUNNER_TEMP/aditya-live.ppm" ]] || {
@@ -113,7 +115,7 @@ jobs:
             echo "Release: $RELEASE_TAG"
             echo "Capture source: QEMU virtual machine framebuffer"
             echo "Capture time (UTC): $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-            echo "Note: inspect the image to confirm the graphical session reached the desktop before publishing it as a product screenshot."
+            echo "Review required: confirm the image shows the graphical desktop before publishing it."
           } > screenshots/README.txt
 
       - name: Upload real VM capture and boot logs
