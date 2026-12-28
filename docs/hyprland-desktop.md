@@ -1,19 +1,42 @@
 # Aditya Linux desktop
 
-Aditya Linux targets a Hyprland-first Wayland session. The default profile ships a preconfigured desktop rather than treating the earlier Qt Widgets preview as the main session.
+Aditya Linux uses a Hyprland-first Wayland session with its own crimson/indigo visual identity. The design language is liquid glass, not a macOS imitation.
 
 ## Desktop stack
 
-- **Hyprland** — Wayland compositor, Lua configuration, animated windows and workspaces.
-- **Waybar** — translucent top status bar.
-- **nwg-dock-hyprland** — centered, autohiding macOS-inspired dock with hover-enlarged icons.
+- **Hyprland** — Wayland compositor, Lua configuration, window and workspace behavior.
+- **Waybar** — compact glass status bar.
+- **nwg-dock-hyprland** — Aditya-styled floating dock with hover feedback and active-app indicator.
 - **hyprlauncher** — application search and launch.
 - **Kitty + Thunar** — terminal and file manager.
 - **nwg-look / nwg-displays** — appearance and display configuration.
 - **hyprlock / hypridle / hyprpolkitagent** — locking, idle handling and privilege prompts.
-- **swaybg** — safe dark fallback background; no third-party wallpaper artwork is bundled yet.
+- **swaybg** — dark fallback background; no third-party wallpaper artwork is bundled.
 
-The palette combines deep indigo, soft violet and Aditya crimson. Panels use translucent surfaces, rounded corners and compositor blur to create a liquid-glass impression.
+## Visual language
+
+- Deep indigo surfaces with Aditya crimson and violet accents.
+- Translucent gradients, thin edge highlights, rounded corners and restrained shadows.
+- A floating dock with its own spacing, shape and active-app treatment; no copied macOS window controls or dock styling.
+- Hover feedback is deliberately restrained to avoid distracting movement.
+
+GTK CSS does not provide a portable backdrop-filter property. The dock and bar use translucent gradient surfaces; Hyprland supplies compositor blur where supported. This avoids pretending that CSS alone provides true glass blur.
+
+## Performance modes
+
+The default profile uses moderate compositor blur (size 6, two passes) and restrained animations. For lower-powered hardware, set ADITYA_LOW_POWER=1 in the environment before starting Hyprland. This disables compositor blur and desktop animations and reduces shadow cost. The dock and bar retain their lightweight translucent styling.
+
+Try it for a session from a TTY:
+
+```sh
+ADITYA_LOW_POWER=1 Hyprland
+```
+
+To make the setting persistent, add this line to the user's shell profile:
+
+```sh
+export ADITYA_LOW_POWER=1
+```
 
 ## Default keyboard shortcuts
 
@@ -29,18 +52,10 @@ The palette combines deep indigo, soft violet and Aditya crimson. Panels use tra
 | Super + V | Toggle floating window |
 | Super + 1–9 | Switch workspace |
 
-## Dock interaction
-
-The dock autohides at the bottom edge. Its GTK theme uses a translucent rounded surface, hover lift, and a larger icon scale on pointer hover. The compositor and dock run as separate processes. GTK theme/runtime differences can affect transition smoothness, so the result still needs graphical VM and hardware testing.
-
 ## Rust direction
 
-Hyprland is a C++ Wayland compositor, not a Rust compositor. The desktop is designed to allow Rust-based Aditya shell services and widgets to be added as separate components. This default-session change does not claim that the shell itself is already implemented in Rust.
-
-## Security-focused workstation
-
-The base image remains a general Arch Linux live environment. The optional curated security toolkit is documented in [security-toolkit.md](security-toolkit.md). BlackArch is a separate unofficial repository and is not enabled by default; Kali's Debian package repositories are not used.
+Hyprland is a C++ Wayland compositor, not a Rust compositor. Rust-based Aditya shell services and widgets can be added as separate components; this configuration does not claim that a Rust shell already exists.
 
 ## Testing
 
-Boot the ISO in a VM with 3D acceleration enabled. Check keyboard shortcuts, dock hover behavior, screen locking, audio/network indicators, and display scaling. Hyprland support can vary by GPU; NVIDIA users should review the current upstream compatibility guidance before relying on this session.
+Boot the ISO in a disposable VM with 3D acceleration enabled. Check dock launch/hover behavior, Waybar indicators, keyboard shortcuts, screen locking, audio/network indicators and display scaling. Compare normal and low-power modes using the same VM resolution, graphics allocation and running applications. Record actual RAM and frame-time measurements before making performance claims.
