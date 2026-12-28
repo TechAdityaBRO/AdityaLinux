@@ -2,6 +2,12 @@
 
 **UNLEASH THE POWER.**
 
+![Aditya Linux liquid-glass visual identity](docs/liquid-glass-artwork.svg)
+
+> Desktop concept artwork below is an illustration of the intended interface, not a screenshot of a running system.
+
+![Aditya Linux desktop concept — illustrative, not a live screenshot](docs/desktop-concept.svg)
+
 Aditya Linux is an experimental x86_64 Arch-based distribution focused on a Hyprland desktop, PGlove browser integration, developer tooling, cross-ecosystem package workflows and a guided installation experience.
 
 ## What it is
