@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Aditya Linux desktop concept</title>
+<desc id="desc">A concept illustration, not a screenshot, of a dark Hyprland desktop with crimson and indigo glass panels, a custom floating dock and a compact status bar.</desc>
+<defs>
+ <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#080a12"/><stop offset=".52" stop-color="#17132a"/><stop offset="1" stop-color="#080a10"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a3d6b" stop-opacity=".86"/><stop offset="1" stop-color="#131629" stop-opacity=".9"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f35b78"/><stop offset="1" stop-color="#8d78ef"/></linearGradient>
+ <radialGradient id="orb"><stop stop-color="#d94372" stop-opacity=".45"/><stop offset="1" stop-color="#d94372" stop-opacity="0"/></radialGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="22"/></filter>
+ </defs>
+ <rect width="1600" height="900" rx="28" fill="#07080c"/>
+ <rect x="28" y="28" width="1544" height="844" rx="18" fill="url(#wall)"/>
+ <ellipse cx="1110" cy="420" rx="420" ry="340" fill="url(#orb)"/>
+ <g fill="none" stroke-width="2">
+  <path d="M880 150 1390 640 900 820 650 390Z" stroke="#a38cff" stroke-opacity=".22"/>
+  <path d="M1020 120 1470 570 1020 760 790 350Z" stroke="#ff7892" stroke-opacity=".25"/>
+ </g>
+ <rect x="65" y="58" width="1470" height="54" rx="14" fill="#191a2a" fill-opacity=".84" stroke="#ffffff" stroke-opacity=".18"/>
+ <text x="95" y="92" font-family="Inter,Segoe UI,sans-serif" font-size="20" font-weight="800" fill="#ff879a">▲ ADITYA</text>
+ <text x="1270" y="92" font-family="Inter,Segoe UI,sans-serif" font-size="16" fill="#d7d2ed">HYPRLAND  ·  09:41</text>
+ <g transform="translate(120 205)">
+  <text x="0" y="0" font-family="Inter,Segoe UI,sans-serif" font-size="22" letter-spacing="5" fill="#ff8ca1">ADITYA LINUX</text>
+  <text x="0" y="85" font-family="Inter,Segoe UI,sans-serif" font-size="70" font-weight="800" fill="#f5f1ff">UNLEASH THE</text>
+  <text x="0" y="165" font-family="Inter,Segoe UI,sans-serif" font-size="70" font-weight="800" fill="#ed5b7c">POWER.</text>
+  <text x="2" y="220" font-family="Inter,Segoe UI,sans-serif" font-size="23" fill="#b8b2d2">A desktop concept in crimson + indigo.</text>
+ </g>
+ <g transform="translate(930 200)">
+  <rect x="0" y="0" width="470" height="310" rx="24" fill="#000" opacity=".45" filter="url(#shadow)"/>
+  <rect x="0" y="0" width="470" height="310" rx="24" fill="url(#panel)" stroke="#d9ceff" stroke-opacity=".35" stroke-width="2"/>
+  <rect x="24" y="25" width="422" height="38" rx="10" fill="#ffffff" fill-opacity=".08"/>
+  <circle cx="47" cy="44" r="6" fill="#f36a82"/><circle cx="68" cy="44" r="6" fill="#9d8bf0"/>
+  <text x="95" y="50" font-family="Inter,Segoe UI,sans-serif" font-size="14" fill="#e5defb">SYSTEM OVERVIEW</text>
+  <g font-family="Inter,Segoe UI,sans-serif" fill="#f2edff">
+   <text x="34" y="112" font-size="17">CPU</text><text x="390" y="112" font-size="17" text-anchor="end">12%</text>
+   <rect x="34" y="126" width="400" height="9" rx="5" fill="#ffffff" fill-opacity=".1"/><rect x="34" y="126" width="82" height="9" rx="5" fill="url(#accent)"/>
+   <text x="34" y="177" font-size="17">MEMORY</text><text x="390" y="177" font-size="17" text-anchor="end">2.1 GiB</text>
+   <rect x="34" y="191" width="400" height="9" rx="5" fill="#ffffff" fill-opacity=".1"/><rect x="34" y="191" width="132" height="9" rx="5" fill="url(#accent)"/>
+   <text x="34" y="250" font-size="15" fill="#c2badb">Concept metrics — illustrative only</text>
+  </g>
+ </g>
+ <g transform="translate(470 735)">
+  <rect x="-18" y="-16" width="660" height="88" rx="27" fill="#000" opacity=".5" filter="url(#shadow)"/>
+  <rect x="0" y="0" width="620" height="62" rx="22" fill="url(#panel)" stroke="#e4d9ff" stroke-opacity=".42" stroke-width="2"/>
+  <g>
+   <rect x="20" y="13" width="38" height="36" rx="11" fill="url(#accent)"/>
+   <rect x="88" y="13" width="38" height="36" rx="11" fill="#7588c7"/>
+   <rect x="156" y="13" width="38" height="36" rx="11" fill="#c28b63"/>
+   <rect x="224" y="13" width="38" height="36" rx="11" fill="#4d9eb0"/>
+   <rect x="292" y="13" width="38" height="36" rx="11" fill="#9b83d5"/>
+   <rect x="360" y="13" width="38" height="36" rx="11" fill="#6eaa85"/>
+   <rect x="428" y="13" width="38" height="36" rx="11" fill="#d18aa4"/>
+   <rect x="496" y="13" width="38" height="36" rx="11" fill="#8292a9"/>
+  </g>
+ </g>
+ <rect x="60" y="815" width="1480" height="30" rx="9" fill="#090b13" fill-opacity=".86" stroke="#ffffff" stroke-opacity=".12"/>
+ <text x="800" y="836" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="13" letter-spacing="3" fill="#bcb4da">CONCEPT RENDER · NOT A LIVE SCREENSHOT · UI SUBJECT TO TESTING</text>
+</svg>
