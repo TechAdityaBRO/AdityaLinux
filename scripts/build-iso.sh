@@ -17,9 +17,23 @@ trap 'rm -rf -- "$STAGED_PROFILE"' EXIT
 cp -a "$RELENG_PROFILE/." "$STAGED_PROFILE/"
 cp -a "$SOURCE_PROFILE/." "$STAGED_PROFILE/"
 
+BUILD_LOG="$WORK_DIR/mkarchiso.log"
 if [[ "$EUID" -eq 0 ]]; then
-  mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$STAGED_PROFILE"
+  mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$STAGED_PROFILE" 2>&1 | tee "$BUILD_LOG"
 else
-  sudo mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$STAGED_PROFILE"
+  sudo mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$STAGED_PROFILE" 2>&1 | tee "$BUILD_LOG"
 fi
-echo "ISO build completed: $OUT_DIR"
+
+# mkarchiso can continue after mkinitcpio hook errors and still emit an ISO.
+# Treat those messages as a failed build instead of publishing a broken image.
+if grep -E '^(==> ERROR:|error:|\[mkarchiso\] ERROR:)' "$BUILD_LOG"; then
+  echo "ISO build reported initramfs or package errors; refusing to accept this image." >&2
+  exit 1
+fi
+
+ISO_FILE="$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.iso' -print -quit)"
+[[ -n "$ISO_FILE" && -s "$ISO_FILE" ]] || {
+  echo "mkarchiso did not produce a non-empty ISO." >&2
+  exit 1
+}
+echo "ISO build completed and passed log validation: $ISO_FILE"
