@@ -1,6 +1,12 @@
 name: Boot Aditya Linux and capture desktop
 
 on:
+  # Validate automatically as soon as this workflow is merged to main.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/desktop-vm-capture.yml"
+  # Then run after each successful ISO build.
   workflow_run:
     workflows: ["Build and publish Aditya Linux ISO"]
     types: [completed]
