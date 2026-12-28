@@ -2,6 +2,8 @@
 
 **UNLEASH THE POWER.**
 
+Project website: [adityalinux.isroot.in](https://adityalinux.isroot.in/)
+
 ![Aditya Linux liquid-glass visual identity](docs/liquid-glass-artwork.svg)
 
 > Desktop concept artwork below is an illustration of the intended interface, not a screenshot of a running system.
@@ -25,7 +27,7 @@ Aditya Linux is an experimental x86_64 Arch-based distribution focused on a Hypr
 
 Chocolatey is Windows-only and is not installed on Aditya Linux. See [package management](docs/package-management.md) for the role and safe use of each tool.
 
-This is an early development distribution, not a stable release. Test in a virtual machine first and keep backups before installing to physical hardware.
+This is an experimental distribution, not a stable release. The [v0.1.1 ISO](https://github.com/TechAdityaBRO/AdityaLinux/releases/tag/v0.1.1) is a prerelease for virtual-machine testing; boot and hardware compatibility are not yet broadly verified. Test in a disposable VM first and keep backups before installing to physical hardware.
 
 ## Package management and developer tools
 
