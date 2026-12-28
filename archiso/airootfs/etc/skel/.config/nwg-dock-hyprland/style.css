@@ -1,51 +1,25 @@
-/* Aditya dock: translucent glass with a visible hover lift. */
+/* Aditya Linux — original floating dock.
+ * GTK CSS has no portable backdrop-filter; compositor blur is supplied by Hyprland.
+ */
 window {
-  background: rgba(17, 19, 31, 0.82);
-  border: 1px solid rgba(226, 82, 119, 0.42);
-  border-radius: 24px;
-  box-shadow: 0 10px 32px rgba(4, 5, 12, 0.42);
+  background: linear-gradient(145deg, rgba(40, 35, 62, 0.90), rgba(17, 20, 36, 0.88));
+  border: 1px solid rgba(221, 204, 255, 0.24);
+  border-top-color: rgba(255, 255, 255, 0.42);
+  border-radius: 22px;
+  box-shadow: 0 12px 34px rgba(3, 5, 14, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-
-#box {
-  padding: 10px 14px;
-}
-
-button, image {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: #f4f0ff;
-}
-
+#box { padding: 8px 12px; }
+button, image { background: transparent; border: 0; box-shadow: none; color: #f5f0ff; }
 button {
-  min-width: 54px;
-  min-height: 58px;
-  padding: 5px 7px;
-  margin: 3px 4px;
-  border-radius: 16px;
-  transition: all 180ms ease-out;
+  min-width: 48px; min-height: 52px; padding: 5px 7px; margin: 3px 4px;
+  border-radius: 15px;
+  transition: background 160ms ease, margin 160ms ease, padding 160ms ease;
 }
-
-button image {
-  -gtk-icon-transform: scale(1);
-  transition: all 180ms ease-out;
-}
-
+button image { -gtk-icon-transform: scale(1); transition: -gtk-icon-transform 160ms ease; }
 button:hover {
-  background: rgba(226, 216, 255, 0.16);
-  padding: 1px 11px 9px;
-  margin-top: -5px;
+  background: linear-gradient(145deg, rgba(237, 85, 117, 0.28), rgba(140, 107, 206, 0.24));
+  margin-top: -3px;
 }
-
-button:hover image {
-  -gtk-icon-transform: scale(1.34);
-}
-
-#active {
-  border-bottom: 2px solid #ed5575;
-}
-
-button:focus {
-  outline: 1px solid rgba(237, 85, 117, 0.82);
-  box-shadow: 0 0 0 3px rgba(237, 85, 117, 0.16);
-}
+button:hover image { -gtk-icon-transform: scale(1.20); }
+#active { border-bottom: 2px solid #ed5575; }
+button:focus { outline: 1px solid rgba(237, 85, 117, 0.82); box-shadow: 0 0 0 3px rgba(237, 85, 117, 0.16); }
