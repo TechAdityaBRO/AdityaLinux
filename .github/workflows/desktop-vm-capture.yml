@@ -1,0 +1,125 @@
+name: Boot Aditya Linux and capture desktop
+
+on:
+  workflow_run:
+    workflows: ["Build and publish Aditya Linux ISO"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to boot (leave blank to use the latest release)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aditya-linux-vm-capture
+  cancel-in-progress: false
+
+jobs:
+  boot-and-capture:
+    name: Boot ISO in QEMU and capture the real framebuffer
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Install QEMU and capture utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends qemu-system-x86 socat imagemagick
+
+      - name: Resolve release and download ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          UPSTREAM_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -n "$INPUT_TAG" ]]; then
+            tag="$INPUT_TAG"
+          elif [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            tag="v0.1.$UPSTREAM_RUN_NUMBER"
+          else
+            tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')"
+          fi
+          [[ -n "$tag" && "$tag" != "null" ]] || { echo "Could not resolve an ISO release tag." >&2; exit 1; }
+          mkdir -p iso screenshots
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.iso' --dir iso
+          iso="$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          [[ -n "$iso" && -s "$iso" ]] || { echo "No non-empty ISO found in release $tag." >&2; exit 1; }
+          echo "ISO_PATH=$iso" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+          ls -lh "$iso"
+
+      - name: Boot the live ISO in a virtual machine
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          monitor="$RUNNER_TEMP/aditya-qemu-monitor.sock"
+          rm -f "$monitor" "$RUNNER_TEMP/aditya-live.ppm"
+          qemu-system-x86_64 \
+            -name "Aditya Linux desktop smoke test" \
+            -machine q35 \
+            -accel tcg,thread=multi \
+            -cpu max \
+            -smp 4 \
+            -m 5G \
+            -vga virtio \
+            -display vnc=127.0.0.1:1 \
+            -cdrom "$ISO_PATH" \
+            -boot order=d \
+            -nic user,model=virtio-net-pci \
+            -monitor "unix:$monitor,server,nowait" \
+            -serial "file:$RUNNER_TEMP/aditya-serial.log" \
+            -no-reboot \
+            -no-shutdown \
+            >"$RUNNER_TEMP/aditya-qemu.log" 2>&1 &
+          qemu_pid=$!
+          cleanup() {
+            kill "$qemu_pid" 2>/dev/null || true
+            wait "$qemu_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for attempt in $(seq 1 30); do
+            [[ -S "$monitor" ]] && break
+            kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
+            sleep 2
+          done
+          [[ -S "$monitor" ]] || { echo "QEMU monitor did not become ready." >&2; exit 1; }
+
+          # Give Archiso time to boot, autologin the live user and start Hyprland,
+          # Waybar and the Aditya dock. This is a real VM framebuffer capture.
+          for elapsed in $(seq 1 24); do
+            kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
+            sleep 10
+          done
+
+          printf 'screendump %s\n' "$RUNNER_TEMP/aditya-live.ppm" | socat -T 10 - "UNIX-CONNECT:$monitor"
+          [[ -s "$RUNNER_TEMP/aditya-live.ppm" ]] || {
+            echo "QEMU did not produce a framebuffer screenshot." >&2
+            cat "$RUNNER_TEMP/aditya-qemu.log"
+            exit 1
+          }
+          convert "$RUNNER_TEMP/aditya-live.ppm" -strip screenshots/aditya-linux-vm.png
+          identify screenshots/aditya-linux-vm.png
+          cp "$RUNNER_TEMP/aditya-serial.log" screenshots/serial.log 2>/dev/null || true
+          cp "$RUNNER_TEMP/aditya-qemu.log" screenshots/qemu.log 2>/dev/null || true
+          {
+            echo "Release: $RELEASE_TAG"
+            echo "Capture source: QEMU virtual machine framebuffer"
+            echo "Capture time (UTC): $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Note: inspect the image to confirm the graphical session reached the desktop before publishing it as a product screenshot."
+          } > screenshots/README.txt
+
+      - name: Upload real VM capture and boot logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: aditya-linux-${{ env.RELEASE_TAG }}-vm-capture
+          path: screenshots/
+          if-no-files-found: error
+          retention-days: 30
