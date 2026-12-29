@@ -1,3 +1,6 @@
+# Archiso runtime: provides the archiso initramfs hooks used by the live image
+archiso
+
 # Base Arch Linux live environment
 base
 linux
@@ -5,7 +8,8 @@ linux-firmware
 amd-ucode
 intel-ucode
 
-# BIOS/UEFI boot support (syslinux is required by the BIOS profile)
+# BIOS/UEFI boot support
+grub
 syslinux
 
 # Installation, storage and recovery
@@ -18,7 +22,6 @@ e2fsprogs
 efibootmgr
 exfatprogs
 f2fs-tools
-grub
 lvm2
 ntfs-3g
 parted

@@ -88,10 +88,92 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  boot-test:
+    name: Boot the built ISO before publishing
+    needs: build-iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download candidate ISO
+        uses: actions/download-artifact@v4
+        with:
+          name: AdityaLinux-ISO-${{ needs.build-iso.outputs.tag }}
+          path: iso
+      - name: Install QEMU and screenshot tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends qemu-system-x86 socat imagemagick
+      - name: Boot candidate ISO and require a graphical framebuffer
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          iso="$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          [[ -n "$iso" && -s "$iso" ]] || { echo "Candidate ISO is missing." >&2; exit 1; }
+          mkdir -p boot-test
+          monitor="$RUNNER_TEMP/aditya-qemu-monitor.sock"
+          rm -f "$monitor" "$RUNNER_TEMP/aditya-live.ppm"
+          qemu-system-x86_64 \
+            -name "Aditya Linux pre-release boot test" \
+            -machine q35 \
+            -accel tcg,thread=multi \
+            -cpu max \
+            -smp 4 \
+            -m 5G \
+            -vga virtio \
+            -display vnc=127.0.0.1:1 \
+            -cdrom "$iso" \
+            -boot order=d \
+            -nic user,model=virtio-net-pci \
+            -monitor "unix:$monitor,server,nowait" \
+            -serial "file:$RUNNER_TEMP/aditya-serial.log" \
+            -no-reboot \
+            -no-shutdown \
+            >"$RUNNER_TEMP/aditya-qemu.log" 2>&1 &
+          qemu_pid=$!
+          cleanup() {
+            kill "$qemu_pid" 2>/dev/null || true
+            wait "$qemu_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for attempt in $(seq 1 30); do
+            [[ -S "$monitor" ]] && break
+            kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
+            sleep 2
+          done
+          [[ -S "$monitor" ]] || { echo "QEMU monitor did not become ready." >&2; exit 1; }
+
+          # Give the live system time to boot and start the graphical session.
+          sleep 240
+          kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
+          printf 'screendump %s\n' "$RUNNER_TEMP/aditya-live.ppm" | socat -T 10 - "UNIX-CONNECT:$monitor"
+          [[ -s "$RUNNER_TEMP/aditya-live.ppm" ]] || { echo "No QEMU framebuffer was captured." >&2; exit 1; }
+          convert "$RUNNER_TEMP/aditya-live.ppm" -strip boot-test/desktop.png
+          colors="$(identify -format '%k' boot-test/desktop.png)"
+          bytes="$(stat -c '%s' boot-test/desktop.png)"
+          echo "Framebuffer colors: $colors"
+          echo "Framebuffer bytes: $bytes"
+          identify boot-test/desktop.png
+          cp "$RUNNER_TEMP/aditya-serial.log" boot-test/serial.log 2>/dev/null || true
+          cp "$RUNNER_TEMP/aditya-qemu.log" boot-test/qemu.log 2>/dev/null || true
+          # A blank framebuffer previously passed QEMU's process check. Reject it.
+          [[ "$colors" -ge 32 && "$bytes" -ge 10000 ]] || {
+            echo "The ISO did not reach a credible graphical desktop; release is blocked." >&2
+            exit 1
+          }
+      - name: Upload pre-release boot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aditya-linux-${{ needs.build-iso.outputs.tag }}-pre-release-boot-test
+          path: boot-test/
+          if-no-files-found: warn
+          retention-days: 14
+
   publish-release:
     if: github.ref == 'refs/heads/main'
     name: Publish ISO to GitHub Releases
-    needs: build-iso
+    needs: [build-iso, boot-test]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
