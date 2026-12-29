@@ -1,5 +1,6 @@
-# Archiso runtime: provides the archiso initramfs hooks used by the live image
+# Archiso runtime tools and mkinitcpio hooks (separate packages in current Arch)
 archiso
+mkinitcpio-archiso
 
 # Base Arch Linux live environment
 base
