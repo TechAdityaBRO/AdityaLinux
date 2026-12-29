@@ -60,7 +60,7 @@ jobs:
             --workdir /workspace \
             archlinux:latest \
             bash -Eeuo pipefail -c '
-              pacman -Syu --noconfirm --needed archiso syslinux git
+              pacman -Syu --noconfirm --needed archiso mkinitcpio-archiso syslinux git
               OUT_DIR=/workspace/out WORK_DIR=/workspace/work bash scripts/build-iso.sh
             '
           sudo chown -R "$(id -u):$(id -g)" out work
