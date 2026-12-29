@@ -2,6 +2,10 @@
 archiso
 mkinitcpio-archiso
 
+# PXE hook helper binaries referenced by mkinitcpio-archiso
+mkinitcpio-nfs-utils
+nbd
+
 # Base Arch Linux live environment
 base
 linux
