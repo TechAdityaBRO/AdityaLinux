@@ -98,7 +98,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Download candidate ISO
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: AdityaLinux-ISO-${{ needs.build-iso.outputs.tag }}
           path: iso
@@ -180,7 +180,7 @@ jobs:
       contents: write
     steps:
       - name: Download built ISO
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: AdityaLinux-ISO-${{ needs.build-iso.outputs.tag }}
           path: artifacts
