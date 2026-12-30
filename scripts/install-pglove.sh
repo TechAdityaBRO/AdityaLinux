@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 PKGBUILD_SOURCE="${REPO_ROOT}/packaging/pglove/PKGBUILD"
+THIRD_PARTY_NOTICES="${REPO_ROOT}/packaging/pglove/THIRD-PARTY-NOTICES.txt"
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "Run with sudo: sudo bash scripts/install-pglove.sh" >&2
@@ -24,7 +25,8 @@ cleanup() { rm -rf -- "${BUILD_DIR}"; }
 trap cleanup EXIT
 install -d -o "${TARGET_USER}" -g "${TARGET_USER}" "${BUILD_DIR}"
 install -m 0644 "${PKGBUILD_SOURCE}" "${BUILD_DIR}/PKGBUILD"
-chown "${TARGET_USER}:${TARGET_USER}" "${BUILD_DIR}/PKGBUILD"
+install -m 0644 "${THIRD_PARTY_NOTICES}" "${BUILD_DIR}/THIRD-PARTY-NOTICES.txt"
+chown "${TARGET_USER}:${TARGET_USER}" "${BUILD_DIR}/PKGBUILD" "${BUILD_DIR}/THIRD-PARTY-NOTICES.txt"
 
 echo "Building the pinned PGlove 2.0.12 Arch package as ${TARGET_USER}..."
 runuser -u "${TARGET_USER}" -- bash -c 'cd "$1" && makepkg --nodeps --noconfirm --cleanbuild' _ "${BUILD_DIR}"
