@@ -4,19 +4,21 @@ Aditya Linux uses the right language for each layer rather than forcing every co
 
 | Language | Responsibility | Status |
 |---|---|---|
-| C++ | Earlier Qt desktop prototype and native integrations | Prototype retained |
+| C++ | Qt desktop shell and native integrations | Prototype retained |
 | C | Low-level Linux / Wayland integration | Planned |
 | C3 | Small systems components where C interoperability is useful | Evaluating |
-| Rust | Aditya shell services, widgets and security-sensitive utilities | Planned |
+| Rust | Future shell services and security-sensitive utilities | Planned |
 | C# | Optional administration tools | Planned |
-| Python | Build helpers, asset checks and localization tooling | Planned |
-| Lua | Hyprland's current desktop configuration | Default session configuration |
+| Python | Build helpers, asset checks and localization tooling | Active |
+| Lua | Modular Hyprland session configuration | Active |
+| Zig | Native Hyprland configuration and session diagnostics | Active |
+| Objective-C | Small native session-report utility using GCC Objective-C runtime | Active |
 
-Hyprland is a C++ Wayland compositor with a Lua configuration interface. Rust components will be separate applications/services integrated into the session; the compositor itself is not written in Rust.
+Hyprland is a C++ Wayland compositor with a Lua configuration interface. Aditya Linux keeps compositor configuration in modular Lua files and uses Zig for a lightweight configuration checker. Objective-C is used for a separate session diagnostic utility; it is not part of the compositor or critical boot path.
 
 ## Dependency rule
 
-Do not add a language runtime just to satisfy a checklist. Each module must justify its runtime cost and communicate through a documented interface.
+Do not add a language runtime just to satisfy a checklist. Each module must justify its runtime cost and communicate through a documented interface. Zig and the Objective-C compiler are build-time tools; the ISO ships only the compiled diagnostics and the small `libobjc` runtime required by the Objective-C executable.
 
 ## Sanskrit UI reference
 

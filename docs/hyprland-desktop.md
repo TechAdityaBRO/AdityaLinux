@@ -4,7 +4,7 @@ Aditya Linux uses a Hyprland-first Wayland session with its own crimson/indigo v
 
 ## Desktop stack
 
-- **Hyprland** — Wayland compositor, Lua configuration, window and workspace behavior.
+- **Hyprland** — Wayland compositor and current Lua configuration API.
 - **Waybar** — compact glass status bar.
 - **nwg-dock-hyprland** — Aditya-styled floating dock with hover feedback and active-app indicator.
 - **hyprlauncher** — application search and launch.
@@ -12,6 +12,31 @@ Aditya Linux uses a Hyprland-first Wayland session with its own crimson/indigo v
 - **nwg-look / nwg-displays** — appearance and display configuration.
 - **hyprlock / hypridle / hyprpolkitagent** — locking, idle handling and privilege prompts.
 - **swaybg** — dark fallback background; no third-party wallpaper artwork is bundled.
+
+## Configuration architecture
+
+The session uses the modular Lua layout pattern documented by Omarchy, implemented with Aditya Linux's own settings and commands:
+
+- `hyprland.lua` — entry point and explicit module loading.
+- `envs.lua` — Wayland environment variables, set by Hyprland rather than globally.
+- `monitors.lua` — preferred display modes and automatic placement.
+- `input.lua` — keyboard, pointer and touchpad defaults.
+- `looknfeel.lua` — crimson/indigo theme, animation and low-power settings.
+- `bindings.lua` — keybindings using the current Hyprland Lua dispatch API.
+- `autostart.lua` — session startup services.
+
+Omarchy is a reference for separation of concerns, user overrides, monitor/input organization and startup ordering; Aditya Linux does not import Omarchy's shell, commands, themes or branding. Window rules are intentionally not added until their syntax is checked against current Hyprland documentation.
+
+After editing a module, reload the compositor and inspect errors:
+
+```sh
+hyprctl reload
+hyprctl configerrors
+aditya-hypr-check
+aditya-session-report
+```
+
+The live ISO includes two diagnostic binaries. The Zig checker verifies that all expected modules exist and invokes `hyprctl configerrors` when run in a live session. The Objective-C report checks the current process's Wayland session variables and confirms `hyprctl` is installed. Run them as the logged-in desktop user, not with sudo.
 
 ## Visual language
 
@@ -24,12 +49,12 @@ GTK CSS does not provide a portable backdrop-filter property. The dock and bar u
 
 ## Performance modes
 
-The default profile uses moderate compositor blur (size 6, two passes) and restrained animations. For lower-powered hardware, set ADITYA_LOW_POWER=1 in the environment before starting Hyprland. This disables compositor blur and desktop animations and reduces shadow cost. The dock and bar retain their lightweight translucent styling.
+The default profile uses moderate compositor blur (size 4, one pass) and restrained animations. For lower-powered hardware, set `ADITYA_LOW_POWER=1` in the environment before starting the session. This disables compositor blur, shadows and desktop animations.
 
 Try it for a session from a TTY:
 
 ```sh
-ADITYA_LOW_POWER=1 Hyprland
+ADITYA_LOW_POWER=1 start-hyprland
 ```
 
 To make the setting persistent, add this line to the user's shell profile:
@@ -50,12 +75,10 @@ export ADITYA_LOW_POWER=1
 | Super + L | Lock screen |
 | Super + C | Close focused window |
 | Super + V | Toggle floating window |
+| Super + Arrow keys | Move focus |
 | Super + 1–9 | Switch workspace |
-
-## Rust direction
-
-Hyprland is a C++ Wayland compositor, not a Rust compositor. Rust-based Aditya shell services and widgets can be added as separate components; this configuration does not claim that a Rust shell already exists.
+| Super + Shift + 1–9 | Move window to workspace |
 
 ## Testing
 
-Boot the ISO in a disposable VM with 3D acceleration enabled. Check dock launch/hover behavior, Waybar indicators, keyboard shortcuts, screen locking, audio/network indicators and display scaling. Compare normal and low-power modes using the same VM resolution, graphics allocation and running applications. Record actual RAM and frame-time measurements before making performance claims.
+Boot the ISO in a disposable VM with 3D acceleration enabled. Check that the Lua config loads without errors, dock launch/hover behavior, Waybar indicators, keyboard shortcuts, screen locking, audio/network indicators and display scaling. Compare normal and low-power modes using the same VM resolution, graphics allocation and running applications. Record actual RAM and frame-time measurements before making performance claims.
