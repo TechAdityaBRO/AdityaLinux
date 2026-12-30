@@ -84,7 +84,7 @@ jobs:
           (cd artifacts && sha256sum "$asset" > SHA256SUMS.txt)
           ls -lh artifacts/*
       - name: Upload ISO for the release job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AdityaLinux-ISO-${{ steps.version.outputs.tag }}
           path: artifacts/*
@@ -164,7 +164,7 @@ jobs:
           }
       - name: Upload pre-release boot evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: aditya-linux-${{ needs.build-iso.outputs.tag }}-pre-release-boot-test
           path: boot-test/

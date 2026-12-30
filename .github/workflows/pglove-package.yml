@@ -54,7 +54,7 @@ jobs:
               cp "$package" /workspace/out/
               sha256sum "/workspace/out/$(basename "$package")" > /workspace/out/SHA256SUMS
             '
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pglove-arch-package
           path: out/*
