@@ -36,7 +36,7 @@ aditya-hypr-check
 aditya-session-report
 ```
 
-The Zig checker verifies that all expected modules exist and invokes `hyprctl configerrors` when run in a live session. The Objective-C report checks the current process's Wayland session variables and confirms `hyprctl` is installed. Run both as the logged-in desktop user, not with sudo.
+The live ISO includes two diagnostic binaries. The Zig checker verifies that all expected modules exist and invokes `hyprctl configerrors` when run in a live session. The Objective-C report checks the current process's Wayland session variables and confirms `hyprctl` is installed. Run them as the logged-in desktop user, not with sudo.
 
 ## Visual language
 
