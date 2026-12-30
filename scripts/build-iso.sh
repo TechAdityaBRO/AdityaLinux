@@ -28,7 +28,7 @@ done
 
 # Compilers remain in the build container; only executables and libobjc ship.
 zig build-exe "$ROOT_DIR/desktop-tools/aditya-hypr-check.zig" \
-  -O ReleaseFast -femit-bin="$WORK_DIR/aditya-hypr-check"
+  -lc -O ReleaseFast -femit-bin="$WORK_DIR/aditya-hypr-check"
 gcc -x objective-c -O2 -Wall -Wextra \
   "$ROOT_DIR/desktop-tools/aditya-session-report.m" \
   -o "$WORK_DIR/aditya-session-report" -lobjc
