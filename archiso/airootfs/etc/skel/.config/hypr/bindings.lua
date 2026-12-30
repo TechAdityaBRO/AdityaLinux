@@ -12,10 +12,10 @@ hl.bind(mod .. " + C", hl.dsp.window.close())
 hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch exit"))
 
-hl.bind(mod .. " + LEFT", hl.dsp.focus({ direction = "left" }))
-hl.bind(mod .. " + RIGHT", hl.dsp.focus({ direction = "right" }))
-hl.bind(mod .. " + UP", hl.dsp.focus({ direction = "up" }))
-hl.bind(mod .. " + DOWN", hl.dsp.focus({ direction = "down" }))
+hl.bind(mod .. " + left", hl.dsp.focus({ direction = "left" }))
+hl.bind(mod .. " + right", hl.dsp.focus({ direction = "right" }))
+hl.bind(mod .. " + up", hl.dsp.focus({ direction = "up" }))
+hl.bind(mod .. " + down", hl.dsp.focus({ direction = "down" }))
 
 for i = 1, 9 do
   hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }))
