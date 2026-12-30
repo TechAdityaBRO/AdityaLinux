@@ -8,7 +8,7 @@ compiler or language toolchain to the normal session.
 - `aditya-session-report` (Objective-C) checks the Wayland/Hyprland session
   environment and confirms that `hyprctl` is installed.
 
-Run as the logged-in desktop user, not with sudo:
+These binaries are included in the live ISO. Run them as the logged-in desktop user, not with sudo:
 
 ```sh
 aditya-hypr-check
