@@ -15,7 +15,7 @@ Aditya Linux uses a Hyprland-first Wayland session with its own crimson/indigo v
 
 ## Configuration architecture
 
-The session uses the modular Lua layout pattern documented by Omarchy, implemented with Aditya Linux's own settings and commands:
+The session uses Aditya Linux's own modular Lua configuration. Modules are separated by responsibility so the desktop can evolve without importing another distribution's shell, commands, theme or branding:
 
 - `hyprland.lua` — entry point and explicit module loading.
 - `envs.lua` — Wayland environment variables, set by Hyprland rather than globally.
@@ -25,7 +25,7 @@ The session uses the modular Lua layout pattern documented by Omarchy, implement
 - `bindings.lua` — keybindings using the current Hyprland Lua dispatch API.
 - `autostart.lua` — session startup services.
 
-Omarchy is a reference for separation of concerns, user overrides, monitor/input organization and startup ordering; Aditya Linux does not import Omarchy's shell, commands, themes or branding. Window rules are intentionally not added until their syntax is checked against current Hyprland documentation.
+Aditya Linux's anime-inspired identity is independent: dark Tokyo Night surfaces, crimson and violet highlights, liquid-glass panels and a custom animated dock. The visual system is designed in this repository; it is not derived from another distro's theme. Window rules are intentionally not added until their syntax is checked against current Hyprland documentation.
 
 After editing a module, reload the compositor and inspect errors:
 
@@ -40,7 +40,7 @@ The live ISO includes two diagnostic binaries. The Zig checker verifies that all
 
 ## Visual language
 
-- Deep indigo surfaces with Aditya crimson and violet accents.
+- Anime-inspired artwork and character-led wallpaper direction, paired with deep indigo surfaces and Aditya crimson/violet accents.
 - Translucent gradients, thin edge highlights, rounded corners and restrained shadows.
 - A floating dock with its own spacing, shape and active-app treatment; no copied macOS window controls or dock styling.
 - Hover feedback is deliberately restrained to avoid distracting movement.
