@@ -1,6 +1,6 @@
 # Maintainer: Aditya Linux Project
 pkgname=pglove-browser
-pkgver=2.0.0
+pkgver=2.0.12
 pkgrel=1
 pkgdesc="PGlove native Chromium browser for Aditya Linux"
 arch=('x86_64')
@@ -50,7 +50,7 @@ depends=(
   'wayland'
 )
 source=("https://github.com/TechAdityaBRO/PGlove/releases/download/v${pkgver}/PGlove-linux-x64-v${pkgver}.tar.gz")
-sha256sums=('5ea2a93c12b0ef5aa18a25812e8fc627dbef016a3bf7ea2cfeb23cc5c0e1d4a3')
+sha256sums=('83c5d118db43f89c570f284893cf037d2accc8d16d2c109d1e9afd8c90d8de18')
 
 prepare() {
   mkdir -p "${srcdir}/runtime"
