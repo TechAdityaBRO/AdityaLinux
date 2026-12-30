@@ -6,6 +6,7 @@ on:
     paths:
       - "archiso/**"
       - "desktop/**"
+      - "desktop-tools/**"
       - "scripts/build-iso.sh"
       - ".github/workflows/release-iso.yml"
   workflow_dispatch:
@@ -60,7 +61,7 @@ jobs:
             --workdir /workspace \
             archlinux:latest \
             bash -Eeuo pipefail -c '
-              pacman -Syu --noconfirm --needed archiso mkinitcpio-archiso syslinux git
+              pacman -Syu --noconfirm --needed archiso mkinitcpio-archiso syslinux git zig gcc-objc
               OUT_DIR=/workspace/out WORK_DIR=/workspace/work bash scripts/build-iso.sh
             '
           sudo chown -R "$(id -u):$(id -g)" out work
@@ -143,7 +144,6 @@ jobs:
           done
           [[ -S "$monitor" ]] || { echo "QEMU monitor did not become ready." >&2; exit 1; }
 
-          # Give the live system time to boot and start the graphical session.
           sleep 240
           kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
           printf 'screendump %s\n' "$RUNNER_TEMP/aditya-live.ppm" | socat -T 10 - "UNIX-CONNECT:$monitor"
@@ -156,7 +156,6 @@ jobs:
           identify boot-test/desktop.png
           cp "$RUNNER_TEMP/aditya-serial.log" boot-test/serial.log 2>/dev/null || true
           cp "$RUNNER_TEMP/aditya-qemu.log" boot-test/qemu.log 2>/dev/null || true
-          # A blank framebuffer previously passed QEMU's process check. Reject it.
           [[ "$colors" -ge 32 && "$bytes" -ge 10000 ]] || {
             echo "The ISO did not reach a credible graphical desktop; release is blocked." >&2
             exit 1
