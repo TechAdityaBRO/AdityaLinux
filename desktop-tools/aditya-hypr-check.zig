@@ -25,12 +25,12 @@ pub fn main() void {
     var failures: usize = 0;
     var path: [4096]u8 = undefined;
     for (required) |file| {
-        const length = snprintf(&path, path.len, "%s/.config/hypr/%s", home, file);
-        if (length < 0 or length >= path.len) {
+        const length = snprintf(path[0..].ptr, path.len, "%s/.config/hypr/%s", home, file);
+        if (length < 0 or @as(usize, @intCast(length)) >= path.len) {
             std.debug.print("ERROR: config path is too long.\n", .{});
             exit(2);
         }
-        if (access(@ptrCast(&path), 0) != 0) {
+        if (access(@ptrCast(path[0..].ptr), 0) != 0) {
             std.debug.print("MISSING: ~/.config/hypr/{s}\n", .{file});
             failures += 1;
         } else {
