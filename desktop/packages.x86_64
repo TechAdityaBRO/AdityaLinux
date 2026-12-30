@@ -9,9 +9,6 @@ sudo
 networkmanager
 git
 
-# Runtime for the Objective-C session diagnostic utility
-libobjc
-
 # Python development: pip for virtual environments; pipx for standalone CLI apps.
 python
 python-pip
