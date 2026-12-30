@@ -6,6 +6,9 @@ mkinitcpio-archiso
 mkinitcpio-nfs-utils
 nbd
 
+# Objective-C runtime for the native session diagnostics utility
+libobjc
+
 # Base Arch Linux live environment
 base
 linux
