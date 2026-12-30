@@ -20,7 +20,7 @@ jobs:
     name: Shell and Lua source validation
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install validators
         run: |
           sudo apt-get update
@@ -54,7 +54,7 @@ jobs:
     name: Build native desktop with warnings enabled
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Qt and build tools
         run: |
           sudo apt-get update
@@ -68,7 +68,7 @@ jobs:
     name: Scan GitHub Actions workflows
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install zizmor
         run: |
           python3 -m pip install --user --break-system-packages zizmor
