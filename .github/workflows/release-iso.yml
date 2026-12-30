@@ -7,7 +7,9 @@ on:
       - "archiso/**"
       - "desktop/**"
       - "desktop-tools/**"
-      - "scripts/build-iso.sh"
+      - "desktop/packages.x86_64"
+      - "packaging/pglove/**"
+      - "scripts/**"
       - ".github/workflows/release-iso.yml"
   workflow_dispatch:
     inputs:
