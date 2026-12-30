@@ -47,7 +47,10 @@ jobs:
               tag="$candidate"
               break
             fi
-          done < <(jq -r '.[] | select(.isDraft == false and .isPrerelease == false) | .tagName' <<< "$releases")
+          # The release workflow intentionally publishes prereleases until the
+          # distro is validated. Include prereleases here or the screenshot
+          # workflow will never find the ISO it just built.
+          done < <(jq -r '.[] | select(.isDraft == false) | .tagName' <<< "$releases")
 
           [[ -n "$tag" ]] || {
             echo "No published release containing an ISO was found in the latest 30 releases." >&2
