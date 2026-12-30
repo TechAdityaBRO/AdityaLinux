@@ -10,6 +10,7 @@ RELENG_PROFILE="${ARCHISO_RELENG_PROFILE:-/usr/share/archiso/configs/releng}"
 command -v mkarchiso >/dev/null 2>&1 || { echo "Install archiso first." >&2; exit 1; }
 command -v zig >/dev/null 2>&1 || { echo "Install zig to build the desktop diagnostics." >&2; exit 1; }
 command -v gcc >/dev/null 2>&1 || { echo "Install gcc and gcc-objc to build the Objective-C diagnostics." >&2; exit 1; }
+command -v luac >/dev/null 2>&1 || { echo "Install Lua to validate the Hyprland configuration." >&2; exit 1; }
 [[ -d "$RELENG_PROFILE" ]] || { echo "Archiso releng profile not found: $RELENG_PROFILE" >&2; exit 1; }
 mkdir -p "$OUT_DIR" "$WORK_DIR"
 STAGED_PROFILE="$(mktemp -d "${TMPDIR:-/tmp}/aditya-archiso.XXXXXX")"
@@ -18,6 +19,12 @@ trap 'rm -rf -- "$STAGED_PROFILE"' EXIT
 # Upstream releng supplies the complete BIOS/UEFI boot trees and live defaults.
 cp -a "$RELENG_PROFILE/." "$STAGED_PROFILE/"
 cp -a "$SOURCE_PROFILE/." "$STAGED_PROFILE/"
+
+# Parse every module before staging it. This catches Lua syntax errors even
+# when CI has no graphical session in which to start Hyprland.
+for config in "$SOURCE_PROFILE"/airootfs/etc/skel/.config/hypr/*.lua; do
+  luac -p "$config"
+done
 
 # Compilers remain in the build container; only executables and libobjc ship.
 zig build-exe "$ROOT_DIR/desktop-tools/aditya-hypr-check.zig" \
