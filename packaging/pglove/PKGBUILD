@@ -49,12 +49,13 @@ depends=(
   'systemd-libs'
   'wayland'
 )
-source=("https://github.com/TechAdityaBRO/PGlove/releases/download/v${pkgver}/PGlove-linux-x64-v${pkgver}.tar.gz")
-sha256sums=('83c5d118db43f89c570f284893cf037d2accc8d16d2c109d1e9afd8c90d8de18')
+source=("https://github.com/TechAdityaBRO/PGlove/releases/download/v${pkgver}/PGlove-linux-x64-v${pkgver}.tar.gz" "THIRD-PARTY-NOTICES.txt")
+sha256sums=('83c5d118db43f89c570f284893cf037d2accc8d16d2c109d1e9afd8c90d8de18' '95c2f6e1ca0a815b22d087b7aae2985a5f525817e017e2828e0d278d5105c512')
 
 prepare() {
   mkdir -p "${srcdir}/runtime"
   tar -xzf "${srcdir}/PGlove-linux-x64-v${pkgver}.tar.gz" -C "${srcdir}/runtime"
+  install -m 0644 "${srcdir}/THIRD-PARTY-NOTICES.txt" "${srcdir}/runtime/THIRD-PARTY-NOTICES.txt"
   for required in PGlove libcef.so icudtl.dat chrome-sandbox CEF-LICENSE.txt THIRD-PARTY-NOTICES.txt MPL-2.0.txt BUILD-INFO.txt; do
     [[ -e "${srcdir}/runtime/${required}" ]] || {
       error "PGlove release archive is missing required runtime file: ${required}"
