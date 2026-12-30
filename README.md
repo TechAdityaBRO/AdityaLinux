@@ -117,13 +117,15 @@ A workflow artifact is retained briefly for CI handoff; the GitHub Release is th
 
 Boot the ISO and open **Install Aditya Linux** from the application launcher. It opens the guided Archinstall interface. Read [the installation guide](docs/installation.md) carefully; selecting a disk layout can erase data on that disk.
 
-After installing the Arch base and rebooting, clone this repository and run:
+After installing the Arch base and rebooting, clone this repository and run the guided setup as your normal user:
 
 ```sh
-sudo bash scripts/aditya-post-install.sh
+bash scripts/aditya-setup.sh
 ```
 
-This installs the Hyprland desktop packages, Debian APT compatibility, applies Aditya's configuration, builds and installs the verified PGlove Arch package, and registers PGlove in the application launcher.
+The setup checks the required project files and permissions, explains the changes, and asks for confirmation before requesting administrator access. It then installs the desktop packages in one Pacman transaction, applies Aditya's Hyprland, Waybar and dock configuration, enables NetworkManager and AppArmor, configures Debian APT compatibility through Distrobox, and installs PGlove. No disk partitioning is performed by this post-install setup.
+
+For unattended runs, use `bash scripts/aditya-setup.sh --yes`.
 
 ## Optional security toolkit
 
