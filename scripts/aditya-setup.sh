@@ -51,7 +51,7 @@ if ! command -v sudo >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! id -nG "$USER" | tr ' ' '\\n' | grep -qx wheel; then
+if ! id -nG "$USER" | tr ' ' '\n' | grep -qx wheel; then
   echo "Your account is not in the wheel group. Ask an administrator to grant access." >&2
   exit 1
 fi
