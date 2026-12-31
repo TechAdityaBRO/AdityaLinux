@@ -20,7 +20,7 @@ jobs:
     name: Shell, Lua and desktop helper validation
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Install validators
@@ -60,11 +60,11 @@ jobs:
     name: Build Swift GTK4 Wayland dock
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Build Swift dock
-        uses: ./.github/actions/build-swift-dock
+        uses: $/.github/actions/build-swift-dock
       - name: Verify executable and dynamic dependencies
         shell: bash
         run: |
@@ -79,7 +79,7 @@ jobs:
     name: Build native desktop prototype
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Install Qt and build tools
@@ -95,7 +95,7 @@ jobs:
     name: Scan GitHub Actions workflows
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Install zizmor
