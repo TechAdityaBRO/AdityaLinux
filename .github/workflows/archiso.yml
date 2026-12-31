@@ -6,6 +6,10 @@ on:
     paths:
       - "archiso/**"
       - "desktop-tools/**"
+      - "desktop/packages.x86_64"
+      - "scripts/aditya-post-install.sh"
+      - "scripts/install-aditya-dock.sh"
+      - "scripts/update-password-manager-resources.sh"
       - "dock-swift/**"
       - "packaging/aditya-dock/**"
       - "scripts/build-iso.sh"
