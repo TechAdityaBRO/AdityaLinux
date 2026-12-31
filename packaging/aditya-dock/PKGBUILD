@@ -1,0 +1,15 @@
+pkgname=aditya-dock
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Original Swift and GTK4 Wayland dock for Aditya Linux'
+arch=('x86_64')
+url='https://github.com/TechAdityaBRO/AdityaLinux'
+license=('CC0-1.0')
+depends=('gtk4' 'gtk4-layer-shell')
+source=('aditya-dock' 'LICENSE')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -Dm755 "$srcdir/aditya-dock" "$pkgdir/usr/bin/aditya-dock"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

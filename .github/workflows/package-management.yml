@@ -26,11 +26,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: package-management-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   shell-validation:
+    name: Validate package management
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
       - name: Validate package-management scripts and package manifest
         shell: bash
         run: |
@@ -44,13 +51,14 @@ jobs:
             bash -n "$script"
           done
           packages="$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' desktop/packages.x86_64)"
-          for package in distrobox podman git python python-pip python-pipx nodejs npm pnpm procps-ng file; do
+          for package in distrobox podman git python python-pip python-pipx nodejs npm pnpm procps-ng file gtk4 gtk4-layer-shell jq; do
             grep -qx "$package" <<< "$packages" || {
               echo "Required package missing from desktop/packages.x86_64: $package" >&2
               exit 1
             }
           done
           grep -q 'install-apt-compat.sh' scripts/aditya-post-install.sh
+          grep -q 'install-aditya-dock.sh' scripts/aditya-post-install.sh
           grep -q 'python -m venv' docs/package-management.md
           grep -q 'Chocolatey (Windows only)' docs/package-management.md
           echo "Package-manager scripts and manifest checks passed."

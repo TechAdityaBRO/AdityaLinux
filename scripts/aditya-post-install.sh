@@ -26,11 +26,24 @@ pacman -Syu --needed "${packages[@]}"
 install -d -o "$TARGET_USER" -g "$TARGET_USER" "$TARGET_HOME/.config"
 cp -a "$ROOT_DIR/archiso/airootfs/etc/skel/.config/." "$TARGET_HOME/.config/"
 install -m 0644 "$ROOT_DIR/archiso/airootfs/etc/skel/.bash_profile" "$TARGET_HOME/.bash_profile"
+install -d -o "$TARGET_USER" -g "$TARGET_USER" "$TARGET_HOME/.config/gtk-3.0"
+cat > "$TARGET_HOME/.config/gtk-3.0/bookmarks" <<BOOKMARKS
+file://$TARGET_HOME/Documents Documents
+file://$TARGET_HOME/Downloads Downloads
+file://$TARGET_HOME/Pictures Pictures
+file://$TARGET_HOME/Videos Videos
+file://$TARGET_HOME/Music Music
+BOOKMARKS
 chown -R "$TARGET_USER:$TARGET_USER" "$TARGET_HOME/.config" "$TARGET_HOME/.bash_profile"
 install -Dm755 "$ROOT_DIR/archiso/airootfs/usr/local/bin/aditya-desktop-profile" /usr/local/bin/aditya-desktop-profile
 usermod -aG wheel "$TARGET_USER"
 systemctl enable NetworkManager.service
 systemctl enable apparmor.service
+
+install -Dm755 "$ROOT_DIR/scripts/update-password-manager-resources.sh" /usr/local/bin/aditya-update-password-resources\necho "Updating password-manager compatibility metadata..."\nif ! bash "$ROOT_DIR/scripts/update-password-manager-resources.sh"; then\n  echo "Password metadata update skipped; run aditya-update-password-resources later when online."\nfi\n\necho "Installing the Swift Aditya Dock from the latest stable release..."
+if ! bash "$ROOT_DIR/scripts/install-aditya-dock.sh"; then
+  echo "Stable dock package unavailable; the GTK dock fallback will be used for this install."
+fi
 
 echo "Setting up Debian APT compatibility..."
 bash "$ROOT_DIR/scripts/install-apt-compat.sh"

@@ -4,6 +4,8 @@ local mod = "SUPER"
 hl.bind(mod .. " + Q", hl.dsp.exec_cmd("kitty"))
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"))
+-- Flow Launcher-inspired keyboard-first application search.
+hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("hyprlauncher"))
 hl.bind(mod .. " + S", hl.dsp.exec_cmd("hyprlauncher"))
 hl.bind(mod .. " + I", hl.dsp.exec_cmd("nwg-look"))
 hl.bind(mod .. " + SHIFT + I", hl.dsp.exec_cmd("nwg-displays"))

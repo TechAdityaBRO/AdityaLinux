@@ -53,6 +53,8 @@ hyprlauncher
 xdg-desktop-portal
 xdg-desktop-portal-hyprland
 waybar
+gtk4
+gtk4-layer-shell
 nwg-dock-hyprland
 kitty
 thunar
@@ -90,6 +92,7 @@ wireshark-qt
 bash-completion
 curl
 git
+jq
 man-db
 man-pages
 nano

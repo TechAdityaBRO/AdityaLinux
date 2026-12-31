@@ -6,25 +6,73 @@ on:
     paths:
       - "archiso/**"
       - "desktop-tools/**"
+      - "desktop/packages.x86_64"
+      - "scripts/aditya-post-install.sh"
+      - "scripts/install-aditya-dock.sh"
+      - "scripts/update-password-manager-resources.sh"
+      - "dock-swift/**"
+      - "packaging/aditya-dock/**"
       - "scripts/build-iso.sh"
+      - "scripts/build-swift-dock.sh"
+      - ".github/actions/build-swift-dock/**"
       - ".github/workflows/archiso.yml"
   push:
     branches: [main]
     paths:
       - "archiso/**"
       - "desktop-tools/**"
+      - "desktop/packages.x86_64"
+      - "scripts/aditya-post-install.sh"
+      - "scripts/install-aditya-dock.sh"
+      - "scripts/update-password-manager-resources.sh"
+      - "dock-swift/**"
+      - "packaging/aditya-dock/**"
       - "scripts/build-iso.sh"
+      - "scripts/build-swift-dock.sh"
+      - ".github/actions/build-swift-dock/**"
       - ".github/workflows/archiso.yml"
 
 permissions:
   contents: read
 
+concurrency:
+  group: archiso-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  build-swift-dock:
+    name: Build Swift dock
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Build the dock
+        uses: $/.github/actions/build-swift-dock
+      - name: Upload the dock binary
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: aditya-dock-linux-x86_64
+          path: out/aditya-dock
+          if-no-files-found: error
+          retention-days: 7
+
   build-iso:
+    name: Build bootable Archiso image
+    needs: build-swift-dock
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Download Swift dock
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: aditya-dock-linux-x86_64
+          path: dock-artifact
+      - name: Stage Swift dock into the live image
+        run: install -Dm755 dock-artifact/aditya-dock archiso/airootfs/usr/local/bin/aditya-dock
       - name: Build ISO with strict initramfs error checking
         shell: bash
         run: |
@@ -40,9 +88,103 @@ jobs:
               OUT_DIR=/workspace/out WORK_DIR=/work bash scripts/build-iso.sh
             '
           sha256sum out/*.iso > out/SHA256SUMS
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: aditya-linux-x86_64-iso
           path: out/*
           if-no-files-found: error
+          retention-days: 14
+
+  graphical-boot-test:
+    name: Verify the live ISO boots into the graphical desktop
+    needs: build-iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download candidate ISO
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: aditya-linux-x86_64-iso
+          path: iso
+      - name: Install QEMU and screenshot OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends qemu-system-x86 socat imagemagick tesseract-ocr
+      - name: Boot and verify Waybar and the Swift dock
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          iso="$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          [[ -n "$iso" && -s "$iso" ]] || { echo "Candidate ISO is missing."; exit 1; }
+          mkdir -p boot-test
+          monitor="$RUNNER_TEMP/aditya-qemu-monitor.sock"
+          rm -f "$monitor" "$RUNNER_TEMP/aditya-live.ppm"
+          qemu-system-x86_64 \
+            -name "Aditya Linux PR graphical boot test" \
+            -machine q35 \
+            -accel tcg,thread=multi \
+            -cpu max \
+            -smp 4 \
+            -m 5G \
+            -vga virtio \
+            -display vnc=127.0.0.1:1 \
+            -cdrom "$iso" \
+            -boot order=d \
+            -nic user,model=virtio-net-pci \
+            -monitor "unix:$monitor,server,nowait" \
+            -serial "file:$RUNNER_TEMP/aditya-serial.log" \
+            -no-reboot \
+            -no-shutdown \
+            >"$RUNNER_TEMP/aditya-qemu.log" 2>&1 &
+          qemu_pid=$!
+          cleanup() {
+            kill "$qemu_pid" 2>/dev/null || true
+            wait "$qemu_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for attempt in $(seq 1 30); do
+            [[ -S "$monitor" ]] && break
+            kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
+            sleep 2
+          done
+          [[ -S "$monitor" ]] || { echo "QEMU monitor did not become ready."; exit 1; }
+
+          sleep 180
+          graphical_ok=false
+          for attempt in $(seq 1 18); do
+            kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
+            printf 'screendump %s\n' "$RUNNER_TEMP/aditya-live.ppm" | socat -T 10 - "UNIX-CONNECT:$monitor"
+            [[ -s "$RUNNER_TEMP/aditya-live.ppm" ]] || { sleep 10; continue; }
+            convert "$RUNNER_TEMP/aditya-live.ppm" -strip boot-test/desktop.png
+            tesseract boot-test/desktop.png stdout 2>/dev/null > boot-test/ocr.txt || true
+            if grep -qi 'Files' boot-test/ocr.txt \
+              && grep -qi 'Terminal' boot-test/ocr.txt \
+              && grep -Eqi 'Connected|Offline' boot-test/ocr.txt \
+              && grep -Eq '[0-9]{1,2}:[0-9]{2}' boot-test/ocr.txt; then
+              graphical_ok=true
+              break
+            fi
+            sleep 10
+          done
+
+          colors="$(identify -format '%k' boot-test/desktop.png)"
+          bytes="$(stat -c '%s' boot-test/desktop.png)"
+          echo "Framebuffer colors: $colors"
+          echo "Framebuffer bytes: $bytes"
+          cat boot-test/ocr.txt
+          identify boot-test/desktop.png
+          cp "$RUNNER_TEMP/aditya-serial.log" boot-test/serial.log 2>/dev/null || true
+          cp "$RUNNER_TEMP/aditya-qemu.log" boot-test/qemu.log 2>/dev/null || true
+          [[ "$colors" -ge 32 && "$bytes" -ge 10000 && "$graphical_ok" == true ]] || {
+            echo "The ISO did not prove that Hyprland, Waybar and the Swift dock are visible." >&2
+            exit 1
+          }
+      - name: Upload graphical boot evidence
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: aditya-linux-pr-graphical-boot
+          path: boot-test/
+          if-no-files-found: warn
           retention-days: 14

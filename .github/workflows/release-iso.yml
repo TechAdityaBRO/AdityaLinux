@@ -7,9 +7,12 @@ on:
       - "archiso/**"
       - "desktop/**"
       - "desktop-tools/**"
+      - "dock-swift/**"
+      - "packaging/aditya-dock/**"
       - "desktop/packages.x86_64"
       - "packaging/pglove/**"
       - "scripts/**"
+      - ".github/actions/build-swift-dock/**"
       - ".github/workflows/release-iso.yml"
   workflow_dispatch:
     inputs:
@@ -27,16 +30,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build-swift-dock:
+    name: Build the Swift Wayland dock
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Build the dock
+        uses: $/.github/actions/build-swift-dock
+      - name: Upload the dock binary
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: aditya-dock-linux-x86_64
+          path: out/aditya-dock
+          if-no-files-found: error
+          retention-days: 7
+
   build-iso:
     if: github.ref == 'refs/heads/main'
-    name: Build bootable x86_64 ISO
+    name: Build bootable x86_64 ISO and dock package
+    needs: build-swift-dock
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     outputs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
       - name: Resolve release tag
         id: version
         shell: bash
@@ -54,7 +78,14 @@ jobs:
             exit 1
           }
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
-      - name: Build ISO in a privileged Arch Linux container
+      - name: Download the compiled Swift dock
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: aditya-dock-linux-x86_64
+          path: dock-artifact
+      - name: Stage the dock into the live ISO profile
+        run: install -Dm755 dock-artifact/aditya-dock archiso/airootfs/usr/local/bin/aditya-dock
+      - name: Build ISO and package the dock
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -63,11 +94,19 @@ jobs:
             --workdir /workspace \
             archlinux:latest \
             bash -Eeuo pipefail -c '
-              pacman -Syu --noconfirm --needed archiso mkinitcpio-archiso syslinux git zig gcc-objc lua
+              pacman -Syu --noconfirm --needed archiso mkinitcpio-archiso syslinux git zig gcc-objc lua base-devel
               OUT_DIR=/workspace/out WORK_DIR=/workspace/work bash scripts/build-iso.sh
+
+              id builder >/dev/null 2>&1 || useradd --create-home --uid 1001 builder
+              cp /workspace/dock-artifact/aditya-dock /workspace/packaging/aditya-dock/aditya-dock
+              chown -R builder:builder /workspace/packaging/aditya-dock
+              runuser -u builder -- bash -lc "cd /workspace/packaging/aditya-dock && makepkg --noconfirm --cleanbuild"
+              package="$(find /workspace/packaging/aditya-dock -maxdepth 1 -name "aditya-dock-*.pkg.tar.zst" -print -quit)"
+              test -n "$package"
+              cp "$package" /workspace/out/aditya-dock.pkg.tar.zst
             '
-          sudo chown -R "$(id -u):$(id -g)" out work
-      - name: Stage ISO and checksum
+          sudo chown -R "$(id -u):$(id -g)" out work packaging/aditya-dock
+      - name: Stage ISO, dock package and checksums
         shell: bash
         env:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
@@ -78,13 +117,15 @@ jobs:
             echo "Archiso completed without producing a non-empty ISO." >&2
             exit 1
           }
+          test -s out/aditya-dock.pkg.tar.zst
           mkdir -p artifacts
           asset="AdityaLinux-${RELEASE_TAG}-x86_64.iso"
           cp "$iso" "artifacts/$asset"
-          (cd artifacts && sha256sum "$asset" > SHA256SUMS.txt)
+          cp out/aditya-dock.pkg.tar.zst artifacts/aditya-dock.pkg.tar.zst
+          (cd artifacts && sha256sum "$asset" aditya-dock.pkg.tar.zst > SHA256SUMS.txt)
           ls -lh artifacts/*
-      - name: Upload ISO for the release job
-        uses: actions/upload-artifact@v7
+      - name: Upload release candidates
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: AdityaLinux-ISO-${{ steps.version.outputs.tag }}
           path: artifacts/*
@@ -92,21 +133,21 @@ jobs:
           retention-days: 7
 
   boot-test:
-    name: Boot the built ISO before publishing
+    name: Boot ISO and verify the real graphical desktop
     needs: build-iso
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Download candidate ISO
-        uses: actions/download-artifact@v4
+      - name: Download candidate ISO and dock package
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: AdityaLinux-ISO-${{ needs.build-iso.outputs.tag }}
           path: iso
-      - name: Install QEMU and screenshot tools
+      - name: Install QEMU, screenshot and OCR tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends qemu-system-x86 socat imagemagick
-      - name: Boot candidate ISO and require a graphical framebuffer
+          sudo apt-get install --yes --no-install-recommends qemu-system-x86 socat imagemagick tesseract-ocr
+      - name: Boot candidate ISO and require visible Waybar and dock UI
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -116,7 +157,7 @@ jobs:
           monitor="$RUNNER_TEMP/aditya-qemu-monitor.sock"
           rm -f "$monitor" "$RUNNER_TEMP/aditya-live.ppm"
           qemu-system-x86_64 \
-            -name "Aditya Linux pre-release boot test" \
+            -name "Aditya Linux graphical release gate" \
             -machine q35 \
             -accel tcg,thread=multi \
             -cpu max \
@@ -144,47 +185,100 @@ jobs:
             kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
             sleep 2
           done
-          [[ -S "$monitor" ]] || { echo "QEMU monitor did not become ready." >&2; exit 1; }
+          [[ -S "$monitor" ]] || { echo "QEMU monitor did not become ready."; exit 1; }
 
-          sleep 240
-          kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
-          printf 'screendump %s\n' "$RUNNER_TEMP/aditya-live.ppm" | socat -T 10 - "UNIX-CONNECT:$monitor"
-          [[ -s "$RUNNER_TEMP/aditya-live.ppm" ]] || { echo "No QEMU framebuffer was captured." >&2; exit 1; }
-          convert "$RUNNER_TEMP/aditya-live.ppm" -strip boot-test/desktop.png
+          # Allow systemd, the live-user autologin, Hyprland, Waybar and the dock to start.
+          sleep 180
+          graphical_ok=false
+          for attempt in $(seq 1 18); do
+            kill -0 "$qemu_pid" 2>/dev/null || { cat "$RUNNER_TEMP/aditya-qemu.log"; exit 1; }
+            printf 'screendump %s\n' "$RUNNER_TEMP/aditya-live.ppm" | socat -T 10 - "UNIX-CONNECT:$monitor"
+            [[ -s "$RUNNER_TEMP/aditya-live.ppm" ]] || { sleep 10; continue; }
+            convert "$RUNNER_TEMP/aditya-live.ppm" -strip boot-test/desktop.png
+            tesseract boot-test/desktop.png stdout 2>/dev/null > boot-test/ocr.txt || true
+            if grep -qi 'Files' boot-test/ocr.txt \
+              && grep -qi 'Terminal' boot-test/ocr.txt \
+              && grep -Eqi 'Connected|Offline' boot-test/ocr.txt \
+              && grep -Eq '[0-9]{1,2}:[0-9]{2}' boot-test/ocr.txt; then
+              graphical_ok=true
+              break
+            fi
+            sleep 10
+          done
+
           colors="$(identify -format '%k' boot-test/desktop.png)"
           bytes="$(stat -c '%s' boot-test/desktop.png)"
           echo "Framebuffer colors: $colors"
           echo "Framebuffer bytes: $bytes"
+          echo "OCR evidence:"
+          cat boot-test/ocr.txt
           identify boot-test/desktop.png
           cp "$RUNNER_TEMP/aditya-serial.log" boot-test/serial.log 2>/dev/null || true
           cp "$RUNNER_TEMP/aditya-qemu.log" boot-test/qemu.log 2>/dev/null || true
-          [[ "$colors" -ge 32 && "$bytes" -ge 10000 ]] || {
-            echo "The ISO did not reach a credible graphical desktop; release is blocked." >&2
+
+          [[ "$colors" -ge 32 && "$bytes" -ge 10000 && "$graphical_ok" == true ]] || {
+            echo "Release blocked: the screenshot did not prove Waybar, its live clock/network status and the Swift dock are visible." >&2
             exit 1
           }
-      - name: Upload pre-release boot evidence
+      - name: Upload graphical boot evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
-          name: aditya-linux-${{ needs.build-iso.outputs.tag }}-pre-release-boot-test
+          name: aditya-linux-${{ needs.build-iso.outputs.tag }}-verified-boot
           path: boot-test/
           if-no-files-found: warn
           retention-days: 14
 
   publish-release:
     if: github.ref == 'refs/heads/main'
-    name: Publish ISO to GitHub Releases
+    name: Publish a stable GitHub Release with embedded screenshot
     needs: [build-iso, boot-test]
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      # Required to publish the ISO/package and maintain the screenshot branch.
+      contents: write # Required to create the stable release and update the screenshot branch.
     steps:
-      - name: Download built ISO
-        uses: actions/download-artifact@v4
+      - name: Download ISO and dock package
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: AdityaLinux-ISO-${{ needs.build-iso.outputs.tag }}
           path: artifacts
-      - name: Create version tag and publish release assets
+      - name: Download verified graphical screenshot
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: aditya-linux-${{ needs.build-iso.outputs.tag }}-verified-boot
+          path: boot-test
+      - name: Check out source without persisting credentials
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Publish screenshot to the dedicated image branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.build-iso.outputs.tag }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s "boot-test/desktop.png"
+          cp "boot-test/desktop.png" "$RUNNER_TEMP/$RELEASE_TAG.png"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+
+          if git ls-remote --exit-code origin refs/heads/release-screenshots >/dev/null 2>&1; then
+            git fetch origin release-screenshots
+            git switch --force-create release-screenshots FETCH_HEAD
+          else
+            git switch --orphan release-screenshots
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          mkdir -p screenshots
+          cp "$RUNNER_TEMP/$RELEASE_TAG.png" "screenshots/$RELEASE_TAG.png"
+          git add "screenshots/$RELEASE_TAG.png"
+          git commit -m "docs: add verified desktop screenshot for $RELEASE_TAG"
+          git push origin HEAD:refs/heads/release-screenshots
+      - name: Create a stable release and embed the screenshot in its description
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ needs.build-iso.outputs.tag }}
@@ -192,16 +286,23 @@ jobs:
         run: |
           set -Eeuo pipefail
           test -s "artifacts/AdityaLinux-${RELEASE_TAG}-x86_64.iso"
+          test -s artifacts/aditya-dock.pkg.tar.zst
           test -s artifacts/SHA256SUMS.txt
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" >/dev/null 2>&1; then
             echo "Refusing to overwrite existing tag $RELEASE_TAG." >&2
             exit 1
           fi
+
           gh release create "$RELEASE_TAG" \
-            artifacts/AdityaLinux-"${RELEASE_TAG}"-x86_64.iso \
+            "artifacts/AdityaLinux-${RELEASE_TAG}-x86_64.iso" \
+            artifacts/aditya-dock.pkg.tar.zst \
             artifacts/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Aditya Linux $RELEASE_TAG" \
-            --generate-notes \
-            --prerelease
+            --generate-notes
+
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > release-notes.md
+          printf '\n\n## Verified graphical desktop\n\n![Aditya Linux desktop](https://raw.githubusercontent.com/%s/release-screenshots/%s.png)\n\nCaptured from the live ISO in QEMU. The release gate verified visible Waybar status, its clock, and the Swift dock.\n' \
+            "$GITHUB_REPOSITORY" "$RELEASE_TAG" >> release-notes.md
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file release-notes.md
