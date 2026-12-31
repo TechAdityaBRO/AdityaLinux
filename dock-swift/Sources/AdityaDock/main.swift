@@ -84,8 +84,11 @@ func adityaDockActivate(
     guard let application else { return }
 
     installStyles()
-    let widget = gtk_application_window_new(application)
-    let window = widget.assumingMemoryBound(to: GtkWindow.self)
+    guard let widget = gtk_application_window_new(application) else {
+        print("Aditya Dock: could not create application window.")
+        return
+    }
+    let window = UnsafeMutableRawPointer(widget).assumingMemoryBound(to: GtkWindow.self)
     gtk_window_set_title(window, "Aditya Dock")
     gtk_window_set_decorated(window, 0)
     gtk_window_set_resizable(window, 0)
@@ -102,8 +105,11 @@ func adityaDockActivate(
         gtk_layer_set_keyboard_mode(window, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE)
     }
 
-    let boxWidget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7)
-    let dockBox = boxWidget.assumingMemoryBound(to: GtkBox.self)
+    guard let boxWidget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7) else {
+        print("Aditya Dock: could not create dock container.")
+        return
+    }
+    let dockBox = UnsafeMutableRawPointer(boxWidget).assumingMemoryBound(to: GtkBox.self)
     gtk_widget_add_css_class(boxWidget, "aditya-dock-surface")
     gtk_box_set_homogeneous(dockBox, 1)
 
