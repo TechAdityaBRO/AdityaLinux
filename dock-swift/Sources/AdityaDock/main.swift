@@ -84,7 +84,7 @@ func adityaDockActivate(
     guard let application else { return }
 
     installStyles()
-    let widget = gtk_application_window_new(application)
+    guard let widget = gtk_application_window_new(application) else { return }
     let window = widget.assumingMemoryBound(to: GtkWindow.self)
     gtk_window_set_title(window, "Aditya Dock")
     gtk_window_set_decorated(window, 0)
@@ -102,7 +102,7 @@ func adityaDockActivate(
         gtk_layer_set_keyboard_mode(window, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE)
     }
 
-    let boxWidget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7)
+    guard let boxWidget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7) else { return }
     let dockBox = boxWidget.assumingMemoryBound(to: GtkBox.self)
     gtk_widget_add_css_class(boxWidget, "aditya-dock-surface")
     gtk_box_set_homogeneous(dockBox, 1)
@@ -113,7 +113,7 @@ func adityaDockActivate(
     )
 
     for entry in entries {
-        let button = gtk_button_new_with_label(entry.title)
+        guard let button = gtk_button_new_with_label(entry.title) else { continue }
         gtk_widget_add_css_class(button, "aditya-dock-button")
         gtk_widget_set_tooltip_text(button, entry.tooltip)
         g_signal_connect_data(
