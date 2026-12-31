@@ -20,4 +20,5 @@ file_permissions=(
   ["/usr/local/bin/livecd-sound"]="0:0:755"
   ["/etc/sudoers.d/99-aditya-live"]="0:0:440"
   ["/usr/local/bin/aditya-installer"]="0:0:755"
+  ["/usr/local/bin/aditya-desktop-profile"]="0:0:755"
 )
