@@ -8,7 +8,12 @@ local function read_profile()
     return "balanced"
   end
 
-  local file = io.open(home .. "/.config/aditya-desktop/profile", "r")
+  local config_home = os.getenv("XDG_CONFIG_HOME")
+  if not config_home or config_home == "" then
+    config_home = home .. "/.config"
+  end
+
+  local file = io.open(config_home .. "/aditya-desktop/profile", "r")
   if not file then
     return "balanced"
   end

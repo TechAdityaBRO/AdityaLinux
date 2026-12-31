@@ -32,15 +32,37 @@ current_profile() {
   fi
 }
 
-case "${1:-show}" in
+command="${1:-show}"
+case "$command" in
+  list|show|-h|--help|help)
+    if (($# > 1)); then
+      echo "Unexpected arguments." >&2
+      usage >&2
+      exit 2
+    fi
+    ;;
+  set)
+    if (($# != 2)); then
+      echo "The set command requires exactly one profile name." >&2
+      usage >&2
+      exit 2
+    fi
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
+
+case "$command" in
   list) printf '%s\n' balanced focus showcase low-power ;;
   show) printf 'Current desktop profile: %s\n' "$(current_profile)" ;;
   set)
     [[ "$EUID" -ne 0 ]] || { echo "Run this as your desktop user, not with sudo." >&2; exit 1; }
-    profile="${2:-}"
+    profile="$2"
     case "$profile" in
       balanced|focus|showcase|low-power) ;;
-      *) echo "Unknown profile: ${profile:-<empty>}" >&2; usage >&2; exit 2 ;;
+      *) echo "Unknown profile: $profile" >&2; usage >&2; exit 2 ;;
     esac
     install -d -m 700 "$(dirname "$PROFILE_FILE")"
     umask 077
@@ -60,5 +82,4 @@ case "${1:-show}" in
     fi
     ;;
   -h|--help|help) usage ;;
-  *) usage >&2; exit 2 ;;
 esac
