@@ -72,7 +72,7 @@ private func installStyles() {
     css.withCString { data in
         gtk_css_provider_load_from_string(provider, data)
     }
-    aditya_gtk_install_css_provider(provider)
+    aditya_gtk_install_css_provider(UnsafeMutableRawPointer(provider))
     g_object_unref(UnsafeMutableRawPointer(provider))
 }
 
