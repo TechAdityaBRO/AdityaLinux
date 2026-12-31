@@ -19,11 +19,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pglove-package-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   package:
+    name: Build and inspect PGlove Arch package
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Build and inspect the Arch package
         shell: bash
         run: |
@@ -54,7 +61,7 @@ jobs:
               cp "$package" /workspace/out/
               sha256sum "/workspace/out/$(basename "$package")" > /workspace/out/SHA256SUMS
             '
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pglove-arch-package
           path: out/*
