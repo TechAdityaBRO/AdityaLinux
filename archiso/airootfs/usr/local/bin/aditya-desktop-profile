@@ -24,41 +24,62 @@ current_profile() {
   if [[ -r "$PROFILE_FILE" ]]; then
     IFS= read -r profile < "$PROFILE_FILE" || true
     case "${profile:-}" in
-      balanced|focus|showcase|low-power) printf '%s\n' "$profile" ;;
-      *) printf 'balanced\n' ;;
+      balanced|focus|showcase|low-power) printf '%s\\n' "$profile" ;;
+      *) printf 'balanced\\n' ;;
     esac
   else
-    printf 'balanced\n'
+    printf 'balanced\\n'
   fi
 }
 
-case "${1:-show}" in
-  list) printf '%s\n' balanced focus showcase low-power ;;
-  show) printf 'Current desktop profile: %s\n' "$(current_profile)" ;;
+command="${1:-show}"
+case "$command" in
+  list|show|-h|--help|help)
+    if (($# > 1)); then
+      echo "Unexpected arguments." >&2
+      usage >&2
+      exit 2
+    fi
+    ;;
+  set)
+    if (($# != 2)); then
+      echo "The set command requires exactly one profile name." >&2
+      usage >&2
+      exit 2
+    fi
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
+
+case "$command" in
+  list) printf '%s\\n' balanced focus showcase low-power ;;
+  show) printf 'Current desktop profile: %s\\n' "$(current_profile)" ;;
   set)
     [[ "$EUID" -ne 0 ]] || { echo "Run this as your desktop user, not with sudo." >&2; exit 1; }
-    profile="${2:-}"
+    profile="$2"
     case "$profile" in
       balanced|focus|showcase|low-power) ;;
-      *) echo "Unknown profile: ${profile:-<empty>}" >&2; usage >&2; exit 2 ;;
+      *) echo "Unknown profile: $profile" >&2; usage >&2; exit 2 ;;
     esac
     install -d -m 700 "$(dirname "$PROFILE_FILE")"
     umask 077
     temporary="${PROFILE_FILE}.tmp.$$"
     trap 'rm -f -- "$temporary"' EXIT
-    printf '%s\n' "$profile" > "$temporary"
+    printf '%s\\n' "$profile" > "$temporary"
     mv -f -- "$temporary" "$PROFILE_FILE"
     trap - EXIT
     if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null 2>&1; then
       if hyprctl reload; then
-        printf 'Applied %s profile and reloaded Hyprland.\n' "$profile"
+        printf 'Applied %s profile and reloaded Hyprland.\\n' "$profile"
       else
-        printf 'Saved %s profile; reload Hyprland manually if needed.\n' "$profile"
+        printf 'Saved %s profile; reload Hyprland manually if needed.\\n' "$profile"
       fi
     else
-      printf 'Saved %s profile. It will apply at the next Hyprland session.\n' "$profile"
+      printf 'Saved %s profile. It will apply at the next Hyprland session.\\n' "$profile"
     fi
     ;;
   -h|--help|help) usage ;;
-  *) usage >&2; exit 2 ;;
 esac
