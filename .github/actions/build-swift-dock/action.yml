@@ -7,12 +7,28 @@ runs:
       uses: swift-actions/setup-swift@7ca6abe6b3b0e8b5421b88be48feee39cbf52c6a
       with:
         swift-version: "6.1.0"
-    - name: Install GTK4 and Wayland layer-shell development libraries
+    - name: Install GTK4 and Wayland layer-shell build dependencies
       shell: bash
       run: |
         set -Eeuo pipefail
         sudo apt-get update
-        sudo apt-get install --yes --no-install-recommends pkg-config libgtk-4-dev libgtk4-layer-shell-dev
+        sudo apt-get install --yes --no-install-recommends pkg-config libgtk-4-dev libwayland-dev wayland-protocols meson ninja-build
+    - name: Build GTK4 Layer Shell from its pinned upstream release
+      shell: bash
+      run: |
+        set -Eeuo pipefail
+        archive="$RUNNER_TEMP/gtk4-layer-shell-v1.3.0.tar.gz"
+        curl --fail --location --retry 3 --proto '=https' --tlsv1.2 \
+          https://github.com/wmww/gtk4-layer-shell/archive/refs/tags/v1.3.0.tar.gz \
+          --output "$archive"
+        echo "1ebb01ab14e98afd1727f68f64981c37bd23305b1f131f5667c02b94cf593192  $archive" | sha256sum --check
+        mkdir -p "$RUNNER_TEMP/gtk4-layer-shell"
+        tar -xzf "$archive" --strip-components=1 -C "$RUNNER_TEMP/gtk4-layer-shell"
+        meson setup "$RUNNER_TEMP/gtk4-layer-shell/build" "$RUNNER_TEMP/gtk4-layer-shell" \
+          --prefix=/usr --libdir=lib -Dintrospection=false -Dvapi=false -Ddocs=false -Dtests=false -Dexamples=false
+        ninja -C "$RUNNER_TEMP/gtk4-layer-shell/build"
+        sudo ninja -C "$RUNNER_TEMP/gtk4-layer-shell/build" install
+        sudo ldconfig
     - name: Build the Swift dock
       shell: bash
       run: bash scripts/build-swift-dock.sh
