@@ -10,7 +10,7 @@ RELENG_PROFILE="${ARCHISO_RELENG_PROFILE:-/usr/share/archiso/configs/releng}"
 command -v mkarchiso >/dev/null 2>&1 || { echo "Install archiso first." >&2; exit 1; }
 command -v zig >/dev/null 2>&1 || { echo "Install zig to build the desktop diagnostics." >&2; exit 1; }
 command -v gcc >/dev/null 2>&1 || { echo "Install gcc and gcc-objc to build the Objective-C diagnostics." >&2; exit 1; }
-command -v luac >/dev/null 2>&1 || { echo "Install Lua to validate the Hyprland configuration." >&2; exit 1; }
+command -v luac >/dev/null 2>&1 || { echo "Install Lua to validate the Hyprland configuration." >&2; exit 1; }\n[[ -x "$SOURCE_PROFILE/airootfs/usr/local/bin/aditya-dock" ]] || { echo "Build and stage the Swift dock first: bash scripts/build-swift-dock.sh, then copy it to archiso/airootfs/usr/local/bin/aditya-dock." >&2; exit 1; }
 [[ -d "$RELENG_PROFILE" ]] || { echo "Archiso releng profile not found: $RELENG_PROFILE" >&2; exit 1; }
 mkdir -p "$OUT_DIR" "$WORK_DIR"
 STAGED_PROFILE="$(mktemp -d "${TMPDIR:-/tmp}/aditya-archiso.XXXXXX")"
