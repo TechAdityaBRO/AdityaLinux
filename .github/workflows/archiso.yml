@@ -6,25 +6,65 @@ on:
     paths:
       - "archiso/**"
       - "desktop-tools/**"
+      - "dock-swift/**"
+      - "packaging/aditya-dock/**"
       - "scripts/build-iso.sh"
+      - "scripts/build-swift-dock.sh"
+      - ".github/actions/build-swift-dock/**"
       - ".github/workflows/archiso.yml"
   push:
     branches: [main]
     paths:
       - "archiso/**"
       - "desktop-tools/**"
+      - "dock-swift/**"
+      - "packaging/aditya-dock/**"
       - "scripts/build-iso.sh"
+      - "scripts/build-swift-dock.sh"
+      - ".github/actions/build-swift-dock/**"
       - ".github/workflows/archiso.yml"
 
 permissions:
   contents: read
 
+concurrency:
+  group: archiso-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  build-swift-dock:
+    name: Build Swift dock
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the dock
+        uses: ./.github/actions/build-swift-dock
+      - name: Upload the dock binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aditya-dock-linux-x86_64
+          path: out/aditya-dock
+          if-no-files-found: error
+          retention-days: 7
+
   build-iso:
+    name: Build bootable Archiso image
+    needs: build-swift-dock
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download Swift dock
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: aditya-dock-linux-x86_64
+          path: dock-artifact
+      - name: Stage Swift dock into the live image
+        run: install -Dm755 dock-artifact/aditya-dock archiso/airootfs/usr/local/bin/aditya-dock
       - name: Build ISO with strict initramfs error checking
         shell: bash
         run: |
@@ -40,7 +80,7 @@ jobs:
               OUT_DIR=/workspace/out WORK_DIR=/work bash scripts/build-iso.sh
             '
           sha256sum out/*.iso > out/SHA256SUMS
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: aditya-linux-x86_64-iso
           path: out/*
