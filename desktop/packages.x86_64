@@ -1,6 +1,7 @@
 # Base system and firmware
 base
 base-devel
+licenses
 linux
 linux-firmware
 amd-ucode
