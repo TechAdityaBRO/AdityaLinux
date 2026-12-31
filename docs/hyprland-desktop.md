@@ -47,6 +47,28 @@ The live ISO includes two diagnostic binaries. The Zig checker verifies that all
 
 GTK CSS does not provide a portable backdrop-filter property. The dock and bar use translucent gradient surfaces; Hyprland supplies compositor blur where supported. This avoids pretending that CSS alone provides true glass blur.
 
+## Desktop profiles and customization
+
+Aditya Linux includes four built-in appearance profiles, selected without replacing the user's Hyprland configuration:
+
+| Profile | Behavior |
+|---|---|
+| `balanced` | Default crimson/indigo glass appearance with moderate blur and motion. |
+| `focus` | Reduced visual effects and no compositor animation. |
+| `showcase` | Stronger blur, larger corner radius and more expressive motion. |
+| `low-power` | Disables blur, shadows and animations. |
+
+List or inspect profiles with `aditya-desktop-profile list` and `aditya-desktop-profile show`.
+Change the active profile with `aditya-desktop-profile set showcase` (or `balanced`, `focus`,
+`low-power`). The command writes a validated profile name atomically under
+`~/.config/aditya-desktop/profile`; it does not edit the compositor configuration. When
+Hyprland is running it requests a reload. The setting is per-user and defaults to `balanced`.
+
+The profile system takes inspiration from Nyarch's emphasis on approachable desktop
+customization and visual presets, while retaining Aditya Linux's own Hyprland modules,
+Tokyo Night base, crimson/violet accents and original dock. It does not install Nyarch's
+GNOME shell or import Nyarch branding.
+
 ## Performance modes
 
 The default profile uses moderate compositor blur (size 4, one pass) and restrained animations. For lower-powered hardware, set `ADITYA_LOW_POWER=1` in the environment before starting the session. This disables compositor blur, shadows and desktop animations.
