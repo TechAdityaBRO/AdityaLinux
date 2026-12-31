@@ -10,19 +10,19 @@ export HOME="$TEMP_DIR/home"
 export XDG_CONFIG_HOME="$TEMP_DIR/custom-config"
 mkdir -p "$HOME"
 
-[[ "$("$PROFILE_COMMAND" show)" == "Current desktop profile: balanced" ]]
-[[ "$("$PROFILE_COMMAND" list)" == $'balanced\nfocus\nshowcase\nlow-power' ]]
+[[ "$(bash "$PROFILE_COMMAND" show)" == "Current desktop profile: balanced" ]]
+[[ "$(bash "$PROFILE_COMMAND" list)" == $'balanced\nfocus\nshowcase\nlow-power' ]]
 
-"$PROFILE_COMMAND" set showcase >/dev/null
+bash "$PROFILE_COMMAND" set showcase >/dev/null
 [[ "$(cat "$XDG_CONFIG_HOME/aditya-desktop/profile")" == "showcase" ]]
-[[ "$("$PROFILE_COMMAND" show)" == "Current desktop profile: showcase" ]]
+[[ "$(bash "$PROFILE_COMMAND" show)" == "Current desktop profile: showcase" ]]
 [[ "$(stat -c '%a' "$XDG_CONFIG_HOME/aditya-desktop/profile")" == "600" ]]
 
-if "$PROFILE_COMMAND" set invalid >/dev/null 2>&1; then
+if bash "$PROFILE_COMMAND" set invalid >/dev/null 2>&1; then
   echo "Invalid profile was unexpectedly accepted." >&2
   exit 1
 fi
-if "$PROFILE_COMMAND" set focus unexpected >/dev/null 2>&1; then
+if bash "$PROFILE_COMMAND" set focus unexpected >/dev/null 2>&1; then
   echo "Unexpected extra argument was accepted." >&2
   exit 1
 fi
