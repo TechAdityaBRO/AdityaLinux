@@ -12,4 +12,4 @@ package="$tmp_dir/aditya-dock.pkg.tar.zst"
 url="https://github.com/TechAdityaBRO/AdityaLinux/releases/latest/download/aditya-dock.pkg.tar.zst"
 curl --fail --location --retry 3 --proto '=https' --tlsv1.2 "$url" --output "$package"
 [[ -s "$package" ]] || { echo "The stable release has no Aditya Dock package." >&2; exit 1; }
-pacman -U --needed --noconfirm "$package"
+pacman -U --noconfirm "$package"
