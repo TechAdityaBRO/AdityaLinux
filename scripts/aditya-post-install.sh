@@ -40,7 +40,7 @@ usermod -aG wheel "$TARGET_USER"
 systemctl enable NetworkManager.service
 systemctl enable apparmor.service
 
-echo "Installing the Swift Aditya Dock from the latest stable release..."
+install -Dm755 "$ROOT_DIR/scripts/update-password-manager-resources.sh" /usr/local/bin/aditya-update-password-resources\necho "Updating password-manager compatibility metadata..."\nif ! bash "$ROOT_DIR/scripts/update-password-manager-resources.sh"; then\n  echo "Password metadata update skipped; run aditya-update-password-resources later when online."\nfi\n\necho "Installing the Swift Aditya Dock from the latest stable release..."
 if ! bash "$ROOT_DIR/scripts/install-aditya-dock.sh"; then
   echo "Stable dock package unavailable; the GTK dock fallback will be used for this install."
 fi
