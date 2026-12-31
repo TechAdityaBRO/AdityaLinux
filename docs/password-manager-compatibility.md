@@ -9,7 +9,7 @@ The upstream project publishes website-specific password generation rules, share
 Run as root:
 
 ```sh
-sudo bash scripts/update-password-manager-resources.sh
+sudo aditya-update-password-resources
 ```
 
 The updater downloads the selected JSON resources over HTTPS, validates that each file is a JSON object, and atomically replaces the previous dataset under:
