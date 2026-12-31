@@ -27,6 +27,7 @@ install -d -o "$TARGET_USER" -g "$TARGET_USER" "$TARGET_HOME/.config"
 cp -a "$ROOT_DIR/archiso/airootfs/etc/skel/.config/." "$TARGET_HOME/.config/"
 install -m 0644 "$ROOT_DIR/archiso/airootfs/etc/skel/.bash_profile" "$TARGET_HOME/.bash_profile"
 chown -R "$TARGET_USER:$TARGET_USER" "$TARGET_HOME/.config" "$TARGET_HOME/.bash_profile"
+install -Dm755 "$ROOT_DIR/archiso/airootfs/usr/local/bin/aditya-desktop-profile" /usr/local/bin/aditya-desktop-profile
 usermod -aG wheel "$TARGET_USER"
 systemctl enable NetworkManager.service
 systemctl enable apparmor.service

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+PROFILE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/aditya-desktop/profile"
+
+usage() {
+  cat <<'USAGE'
+Aditya Linux desktop profile manager
+
+Usage:
+  aditya-desktop-profile list
+  aditya-desktop-profile show
+  aditya-desktop-profile set <balanced|focus|showcase|low-power>
+
+Profiles:
+  balanced   Default visual balance for everyday use.
+  focus      Minimal blur and motion for distraction-free work.
+  showcase   Stronger glass effects and desktop animations.
+  low-power  Disables blur, shadows and animations.
+USAGE
+}
+
+current_profile() {
+  if [[ -r "$PROFILE_FILE" ]]; then
+    IFS= read -r profile < "$PROFILE_FILE" || true
+    case "${profile:-}" in
+      balanced|focus|showcase|low-power) printf '%s\n' "$profile" ;;
+      *) printf 'balanced\n' ;;
+    esac
+  else
+    printf 'balanced\n'
+  fi
+}
+
+case "${1:-show}" in
+  list) printf '%s\n' balanced focus showcase low-power ;;
+  show) printf 'Current desktop profile: %s\n' "$(current_profile)" ;;
+  set)
+    [[ "$EUID" -ne 0 ]] || { echo "Run this as your desktop user, not with sudo." >&2; exit 1; }
+    profile="${2:-}"
+    case "$profile" in
+      balanced|focus|showcase|low-power) ;;
+      *) echo "Unknown profile: ${profile:-<empty>}" >&2; usage >&2; exit 2 ;;
+    esac
+    install -d -m 700 "$(dirname "$PROFILE_FILE")"
+    umask 077
+    temporary="${PROFILE_FILE}.tmp.$$"
+    trap 'rm -f -- "$temporary"' EXIT
+    printf '%s\n' "$profile" > "$temporary"
+    mv -f -- "$temporary" "$PROFILE_FILE"
+    trap - EXIT
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null 2>&1; then
+      if hyprctl reload; then
+        printf 'Applied %s profile and reloaded Hyprland.\n' "$profile"
+      else
+        printf 'Saved %s profile; reload Hyprland manually if needed.\n' "$profile"
+      fi
+    else
+      printf 'Saved %s profile. It will apply at the next Hyprland session.\n' "$profile"
+    fi
+    ;;
+  -h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac
