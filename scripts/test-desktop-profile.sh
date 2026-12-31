@@ -11,7 +11,7 @@ export XDG_CONFIG_HOME="$TEMP_DIR/custom-config"
 mkdir -p "$HOME"
 
 [[ "$("$PROFILE_COMMAND" show)" == "Current desktop profile: balanced" ]]
-[[ "$("$PROFILE_COMMAND" list)" == $'balanced\\nfocus\\nshowcase\\nlow-power' ]]
+[[ "$("$PROFILE_COMMAND" list)" == $'balanced\nfocus\nshowcase\nlow-power' ]]
 
 "$PROFILE_COMMAND" set showcase >/dev/null
 [[ "$(cat "$XDG_CONFIG_HOME/aditya-desktop/profile")" == "showcase" ]]
