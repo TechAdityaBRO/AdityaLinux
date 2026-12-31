@@ -44,13 +44,13 @@ jobs:
     name: Build Swift dock
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Build the dock
-        uses: ./.github/actions/build-swift-dock
+        uses: $/.github/actions/build-swift-dock
       - name: Upload the dock binary
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: aditya-dock-linux-x86_64
           path: out/aditya-dock
@@ -63,11 +63,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Download Swift dock
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: aditya-dock-linux-x86_64
           path: dock-artifact
@@ -88,7 +88,7 @@ jobs:
               OUT_DIR=/workspace/out WORK_DIR=/work bash scripts/build-iso.sh
             '
           sha256sum out/*.iso > out/SHA256SUMS
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: aditya-linux-x86_64-iso
           path: out/*
@@ -102,7 +102,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Download candidate ISO
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: aditya-linux-x86_64-iso
           path: iso
@@ -182,7 +182,7 @@ jobs:
           }
       - name: Upload graphical boot evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: aditya-linux-pr-graphical-boot
           path: boot-test/
