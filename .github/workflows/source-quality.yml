@@ -17,10 +17,12 @@ concurrency:
 
 jobs:
   shell-and-lua:
-    name: Shell and Lua source validation
+    name: Shell, Lua and desktop helper validation
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Install validators
         run: |
           sudo apt-get update
@@ -29,7 +31,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          mapfile -t scripts < <(find scripts archiso/airootfs -type f \( -name '*.sh' -o -path '*/usr/local/bin/aditya-installer' \) -print)
+          mapfile -t scripts < <(find scripts archiso/airootfs -type f \\( -name '*.sh' -o -path '*/usr/local/bin/aditya-installer' \\) -print)
           (("${#scripts[@]}" > 0))
           for script in "${scripts[@]}"; do
             bash -n "$script"
@@ -44,6 +46,8 @@ jobs:
           fi
       - name: Test desktop profile command
         run: bash scripts/test-desktop-profile.sh
+      - name: Test password resource updater
+        run: bash scripts/test-password-manager-resources.sh
       - name: Parse all Hyprland Lua modules
         shell: bash
         run: |
@@ -52,11 +56,32 @@ jobs:
           (("${#modules[@]}" > 0))
           luac5.4 -p "${modules[@]}"
 
-  desktop-build:
-    name: Build native desktop with warnings enabled
+  swift-dock:
+    name: Build Swift GTK4 Wayland dock
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build Swift dock
+        uses: ./.github/actions/build-swift-dock
+      - name: Verify executable and dynamic dependencies
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -x out/aditya-dock
+          if ldd out/aditya-dock | grep -q 'not found'; then
+            ldd out/aditya-dock
+            exit 1
+          fi
+
+  desktop-build:
+    name: Build native desktop prototype
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Install Qt and build tools
         run: |
           sudo apt-get update
@@ -70,7 +95,9 @@ jobs:
     name: Scan GitHub Actions workflows
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Install zizmor
         run: |
           python3 -m pip install --user --break-system-packages zizmor
