@@ -8,6 +8,7 @@ intel-ucode
 sudo
 networkmanager
 git
+jq
 
 # Python development: pip for virtual environments; pipx for standalone CLI apps.
 python
@@ -37,6 +38,8 @@ hyprlauncher
 xdg-desktop-portal
 xdg-desktop-portal-hyprland
 waybar
+gtk4
+gtk4-layer-shell
 nwg-dock-hyprland
 kitty
 thunar
