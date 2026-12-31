@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          mapfile -t scripts < <(find scripts archiso/airootfs -type f \\( -name '*.sh' -o -path '*/usr/local/bin/aditya-installer' \\) -print)
+          mapfile -t scripts < <(find scripts archiso/airootfs -type f \( -name '*.sh' -o -path '*/usr/local/bin/aditya-installer' \) -print)
           (("${#scripts[@]}" > 0))
           for script in "${scripts[@]}"; do
             bash -n "$script"
