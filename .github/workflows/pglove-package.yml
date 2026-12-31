@@ -41,7 +41,7 @@ jobs:
             -w /workspace \
             archlinux:latest bash -euxo pipefail -c '
               pacman -Syu --noconfirm
-              pacman -S --needed --noconfirm base-devel git sudo desktop-file-utils alsa-lib at-spi2-core at-spi2-atk cairo dbus expat fontconfig freetype2 gcc-libs glib2 gtk3 libcups libdrm libevent libffi libpulse libva libvpx libwebp libx11 libxcb libxcomposite libxdamage libxext libxfixes libxkbcommon libxrandr libxrender libxshmfence libxss libxtst mesa nspr nss opus pango re2 snappy systemd-libs wayland
+              pacman -S --needed --noconfirm base-devel git sudo desktop-file-utils licenses alsa-lib at-spi2-core at-spi2-atk cairo dbus expat fontconfig freetype2 gcc-libs glib2 gtk3 libcups libdrm libevent libffi libpulse libva libvpx libwebp libx11 libxcb libxcomposite libxdamage libxext libxfixes libxkbcommon libxrandr libxrender libxshmfence libxss libxtst mesa nspr nss opus pango re2 snappy systemd-libs wayland
               useradd --create-home --uid 1001 builder
               chown -R builder:builder packaging/pglove
               runuser -u builder -- bash -lc "cd /workspace/packaging/pglove && makepkg --nodeps --noconfirm --cleanbuild"
