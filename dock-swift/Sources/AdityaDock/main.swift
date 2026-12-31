@@ -17,7 +17,7 @@ private let entries = [
 @_cdecl("aditya_dock_clicked")
 func adityaDockClicked(_ instance: UnsafeMutableRawPointer?, _ userData: UnsafeMutableRawPointer?) {
     guard let instance else { return }
-    let button = unsafeBitCast(instance, to: UnsafeMutablePointer<GtkButton>.self)
+    let button = instance.assumingMemoryBound(to: GtkButton.self)
     guard let rawLabel = gtk_button_get_label(button) else { return }
 
     let command: String
@@ -31,10 +31,10 @@ func adityaDockClicked(_ instance: UnsafeMutableRawPointer?, _ userData: UnsafeM
     }
 
     var error: UnsafeMutablePointer<GError>?
-    if g_spawn_command_line_async(command, &error) == 0, let error {
-        let message = String(cString: error.pointee.message)
-        fputs("Aditya Dock: could not launch \(command): \(message)\n", stderr)
-        g_error_free(error)
+    if g_spawn_command_line_async(command, &error) == 0 {
+        let message = error.map { String(cString: $0.pointee.message) } ?? "unknown launch error"
+        print("Aditya Dock: could not launch \(command): \(message)")
+        if let error { g_error_free(error) }
     }
 }
 
@@ -70,16 +70,10 @@ private func installStyles() {
     }
     """
     css.withCString { data in
-        gtk_css_provider_load_from_data(provider, data, -1)
+        gtk_css_provider_load_from_string(provider, data)
     }
-    if let display = gdk_display_get_default() {
-        gtk_style_context_add_provider_for_display(
-            display,
-            unsafeBitCast(provider, to: UnsafeMutablePointer<GtkStyleProvider>.self),
-            UInt32(GTK_STYLE_PROVIDER_PRIORITY_APPLICATION)
-        )
-    }
-    g_object_unref(unsafeBitCast(provider, to: UnsafeMutableRawPointer.self))
+    aditya_gtk_install_css_provider(provider)
+    g_object_unref(UnsafeMutableRawPointer(provider))
 }
 
 @_cdecl("aditya_dock_activate")
@@ -91,7 +85,7 @@ func adityaDockActivate(
 
     installStyles()
     let widget = gtk_application_window_new(application)
-    let window = unsafeBitCast(widget, to: UnsafeMutablePointer<GtkWindow>.self)
+    let window = widget.assumingMemoryBound(to: GtkWindow.self)
     gtk_window_set_title(window, "Aditya Dock")
     gtk_window_set_decorated(window, 0)
     gtk_window_set_resizable(window, 0)
@@ -109,7 +103,7 @@ func adityaDockActivate(
     }
 
     let boxWidget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7)
-    let dockBox = unsafeBitCast(boxWidget, to: UnsafeMutablePointer<GtkBox>.self)
+    let dockBox = boxWidget.assumingMemoryBound(to: GtkBox.self)
     gtk_widget_add_css_class(boxWidget, "aditya-dock-surface")
     gtk_box_set_homogeneous(dockBox, 1)
 
@@ -123,7 +117,7 @@ func adityaDockActivate(
         gtk_widget_add_css_class(button, "aditya-dock-button")
         gtk_widget_set_tooltip_text(button, entry.tooltip)
         g_signal_connect_data(
-            unsafeBitCast(button, to: UnsafeMutableRawPointer.self),
+            UnsafeMutableRawPointer(button),
             "clicked",
             clickCallback,
             nil,
@@ -139,7 +133,7 @@ func adityaDockActivate(
 
 let application = gtk_application_new("in.aditya.linux.dock", G_APPLICATION_DEFAULT_FLAGS)
 guard let application else {
-    fputs("Aditya Dock: failed to create GTK application.\n", stderr)
+    print("Aditya Dock: failed to create GTK application.")
     exit(1)
 }
 
@@ -148,7 +142,7 @@ let activateCallback = unsafeBitCast(
     to: GCallback.self
 )
 g_signal_connect_data(
-    unsafeBitCast(application, to: UnsafeMutableRawPointer.self),
+    UnsafeMutableRawPointer(application),
     "activate",
     activateCallback,
     nil,
@@ -156,10 +150,8 @@ g_signal_connect_data(
     G_CONNECT_DEFAULT
 )
 
-let status = g_application_run(
-    unsafeBitCast(application, to: UnsafeMutablePointer<GApplication>.self),
-    Int32(CommandLine.argc),
-    CommandLine.unsafeArgv
-)
-g_object_unref(unsafeBitCast(application, to: UnsafeMutableRawPointer.self))
+let status = application.withMemoryRebound(to: GApplication.self, capacity: 1) { baseApplication in
+    g_application_run(baseApplication, Int32(CommandLine.argc), CommandLine.unsafeArgv)
+}
+g_object_unref(UnsafeMutableRawPointer(application))
 exit(status)
