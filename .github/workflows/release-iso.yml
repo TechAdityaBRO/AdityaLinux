@@ -35,13 +35,13 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Build the dock
-        uses: ./.github/actions/build-swift-dock
+        uses: $/.github/actions/build-swift-dock
       - name: Upload the dock binary
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: aditya-dock-linux-x86_64
           path: out/aditya-dock
@@ -58,7 +58,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
       - name: Check out source
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Resolve release tag
@@ -79,7 +79,7 @@ jobs:
           }
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
       - name: Download the compiled Swift dock
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: aditya-dock-linux-x86_64
           path: dock-artifact
@@ -125,7 +125,7 @@ jobs:
           (cd artifacts && sha256sum "$asset" aditya-dock.pkg.tar.zst > SHA256SUMS.txt)
           ls -lh artifacts/*
       - name: Upload release candidates
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: AdityaLinux-ISO-${{ steps.version.outputs.tag }}
           path: artifacts/*
@@ -139,7 +139,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Download candidate ISO and dock package
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: AdityaLinux-ISO-${{ needs.build-iso.outputs.tag }}
           path: iso
@@ -222,7 +222,7 @@ jobs:
           }
       - name: Upload graphical boot evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: aditya-linux-${{ needs.build-iso.outputs.tag }}-verified-boot
           path: boot-test/
@@ -236,20 +236,20 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       # Required to publish the ISO/package and maintain the screenshot branch.
-      contents: write
+      contents: write # Required to create the stable release and update the screenshot branch.
     steps:
       - name: Download ISO and dock package
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: AdityaLinux-ISO-${{ needs.build-iso.outputs.tag }}
           path: artifacts
       - name: Download verified graphical screenshot
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: aditya-linux-${{ needs.build-iso.outputs.tag }}-verified-boot
           path: boot-test
       - name: Check out source without persisting credentials
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
       - name: Publish screenshot to the dedicated image branch
