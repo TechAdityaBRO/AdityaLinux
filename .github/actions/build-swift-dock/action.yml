@@ -1,0 +1,18 @@
+name: Build Aditya Swift Dock
+description: Build the native GTK4 Wayland dock with Swift
+runs:
+  using: composite
+  steps:
+    - name: Set up Swift toolchain
+      uses: swift-actions/setup-swift@7ca6abe6b3b0e8b5421b88be48feee39cbf52c6a
+      with:
+        swift-version: "6.1.0"
+    - name: Install GTK4 and Wayland layer-shell development libraries
+      shell: bash
+      run: |
+        set -Eeuo pipefail
+        sudo apt-get update
+        sudo apt-get install --yes --no-install-recommends pkg-config libgtk-4-dev libgtk4-layer-shell-dev
+    - name: Build the Swift dock
+      shell: bash
+      run: bash scripts/build-swift-dock.sh
