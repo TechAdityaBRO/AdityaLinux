@@ -1,5 +1,34 @@
--- Aditya crimson/indigo appearance with a conservative low-power mode.
-local low_power = os.getenv("ADITYA_LOW_POWER") == "1"
+-- Aditya's original desktop appearance profiles.
+-- Nyarch-inspired customisation is implemented as native Hyprland presets;
+-- no Nyarch theme files, branding, or shell are copied.
+
+local function read_profile()
+  local home = os.getenv("HOME")
+  if not home or home == "" then
+    return "balanced"
+  end
+
+  local file = io.open(home .. "/.config/aditya-desktop/profile", "r")
+  if not file then
+    return "balanced"
+  end
+
+  local value = file:read("*l") or ""
+  file:close()
+  value = value:match("^%s*(.-)%s*$") or ""
+  if value == "balanced" or value == "focus" or value == "showcase" or value == "low-power" then
+    return value
+  end
+  return "balanced"
+end
+
+local profile = read_profile()
+local low_power = profile == "low-power" or os.getenv("ADITYA_LOW_POWER") == "1"
+local focus = profile == "focus"
+local showcase = profile == "showcase" and not low_power
+local blur_enabled = not low_power and not focus
+local shadows_enabled = not low_power and not focus
+local animations_enabled = not low_power and not focus
 
 hl.config({
   general = {
@@ -18,24 +47,24 @@ hl.config({
     layout = "dwindle",
   },
   decoration = {
-    rounding = 18,
+    rounding = showcase and 22 or 18,
     rounding_power = 2,
     active_opacity = 0.98,
-    inactive_opacity = 0.94,
+    inactive_opacity = focus and 0.98 or 0.94,
     shadow = {
-      enabled = not low_power,
-      range = 10,
+      enabled = shadows_enabled,
+      range = showcase and 14 or 10,
       render_power = 3,
       color = 0xee080914,
     },
     blur = {
-      enabled = not low_power,
-      size = 4,
-      passes = 1,
-      vibrancy = 0.12,
+      enabled = blur_enabled,
+      size = showcase and 6 or 4,
+      passes = showcase and 2 or 1,
+      vibrancy = showcase and 0.20 or 0.12,
     },
   },
-  animations = { enabled = not low_power },
+  animations = { enabled = animations_enabled },
   misc = {
     disable_hyprland_logo = true,
     disable_splash_rendering = true,
@@ -44,13 +73,13 @@ hl.config({
   dwindle = { preserve_split = true },
 })
 
-if not low_power then
+if animations_enabled then
   hl.curve("adityaEase", {
     type = "bezier",
     points = { { 0.16, 1 }, { 0.3, 1 } },
   })
-  hl.animation({ leaf = "global", enabled = true, speed = 8, bezier = "default" })
-  hl.animation({ leaf = "windows", enabled = true, speed = 4.2, bezier = "adityaEase" })
+  hl.animation({ leaf = "global", enabled = true, speed = showcase and 7 or 8, bezier = "default" })
+  hl.animation({ leaf = "windows", enabled = true, speed = showcase and 3.8 or 4.2, bezier = "adityaEase" })
   hl.animation({ leaf = "windowsIn", enabled = true, speed = 3.8, bezier = "adityaEase", style = "popin 88%" })
   hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.4, bezier = "adityaEase", style = "popin 88%" })
   hl.animation({ leaf = "fadeIn", enabled = true, speed = 2.2, bezier = "adityaEase" })
